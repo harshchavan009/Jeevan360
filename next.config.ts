@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
-const isProd = process.env.NODE_ENV === "production";
+const isProdHttps =
+  process.env.NODE_ENV === "production" &&
+  (process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://") ?? false);
 
 const cspDirectives = [
   "default-src 'self'",
@@ -24,7 +26,7 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
   },
-  ...(isProd
+  ...(isProdHttps
     ? [
         {
           key: "Strict-Transport-Security",

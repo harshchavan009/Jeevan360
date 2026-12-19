@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { PublicHeader } from "@/components/PublicHeader";
@@ -10,7 +9,6 @@ import { useLanguage } from "@/components/LanguageProvider";
 import type { SupportedLanguage } from "@/lib/knowledge-base";
 
 export default function RegisterPage() {
-  const router = useRouter();
   const { language, setLanguage } = useLanguage();
 
   const [fullName, setFullName] = useState("");
@@ -33,8 +31,9 @@ export default function RegisterPage() {
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email, password, preferredLanguage }),
+        body: JSON.stringify({ fullName: fullName.trim(), email: email.trim(), password, preferredLanguage }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
@@ -42,8 +41,7 @@ export default function RegisterPage() {
         return;
       }
       setLanguage(preferredLanguage);
-      router.push("/app");
-      router.refresh();
+      window.location.assign("/app");
     } catch {
       setError("Network error while creating your account.");
     } finally {

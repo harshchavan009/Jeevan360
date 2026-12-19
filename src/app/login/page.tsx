@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { ArrowRight, CheckCircle2, KeyRound } from "lucide-react";
 import { PublicHeader } from "@/components/PublicHeader";
 import { PublicFooter } from "@/components/PublicFooter";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/app";
   const wasRedirected = Boolean(searchParams.get("next"));
@@ -29,8 +28,9 @@ function LoginForm() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
@@ -38,8 +38,8 @@ function LoginForm() {
         return;
       }
       const safeNext = nextPath.startsWith("/app") ? nextPath : "/app";
-      router.push(safeNext);
-      router.refresh();
+      // Full navigation ensures the freshly set HttpOnly session cookie is sent immediately in Safari & all browsers
+      window.location.assign(safeNext);
     } catch {
       setError("Network error while signing in.");
     } finally {
