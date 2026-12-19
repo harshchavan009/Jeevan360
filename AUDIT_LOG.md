@@ -1,0 +1,170 @@
+# JEEVAN360 AUDIT LOG
+
+Project: **JEEVAN360** (Independent educational life insurance planning prototype for the SBI Life IdeationX 3.0 competition)
+Workspace: `/Users/harsh/Desktop/Jeevan`
+Date: 2026-12-19
+
+> Independence notice: JEEVAN360 is an independent prototype. It is not an official SBI Life product and does not imply endorsement, partnership, or regulatory certification.
+
+---
+
+## Phase A: Discovery and Baseline
+
+- Inspected `/Users/harsh/Desktop/Jeevan`: directory was completely empty (no files, no `package.json`, no `.git`, no Supabase migrations, no `MASTER PROJECT SPECIFICATION (JEEVAN360)` file).
+- Shallow search across `/Users/harsh/Desktop`, `/Users/harsh/Downloads`, and `/Users/harsh` confirmed no existing JEEVAN360 repo or master specification file existed on disk.
+- Environment: Node `v20.20.2`, npm `10.8.2`, macOS (zsh).
+- User instructed `proceed`, so the full application was scaffolded cleanly from scratch against the prompt requirements.
+
+---
+
+## Phase B: Design System & Hard Style Constraints
+
+Implemented palette via CSS variables in `src/app/globals.css`:
+- Primary navy `#0F2942`, accent teal `#0D7A6E`, caution amber `#B45309`, crimson deficit `#B91C1C`, forest adequate `#15803D`, neutral canvas `#F6F8FA`, borders `#D8E0E8`.
+- Typography: `Manrope` (headings) + `Inter` (UI) loaded via `next/font/google`, `tabular-nums` on all financial figures and tables.
+- Controls: `6px`-`8px` border radius (zero pill buttons), Lucide icons only (zero emojis, zero cartoon graphics).
+- Motion: purposeful gap bar width transition and smooth form transitions honoring `prefers-reduced-motion`.
+- Hard constraint scan: removed 1 em dash found in `src/app/app/decoder/page.tsx:238` (replaced with `N/A`); 0 em dashes remain in UI copy.
+
+---
+
+## Phase C: Functionality Audit & Automated Verification Evidence
+
+### 1. Build, Type-Check & Lint
+- `npm run typecheck`: **PASS** (0 errors; added `src/types/pdf-parse.d.ts`).
+- `npm test` (Vitest): **PASS** (2 files, **14/14 tests passed**).
+  - Protection Gap engine: exact formula check, zero income warning, zero dependents sets future expenses PV to 0, negative inputs clamped, cover exceeding requirement returns gap 0, very large values stay finite.
+  - FutureLife Simulator: immediate deficit when liabilities exceed corpus, sustained full horizon when well funded.
+  - PDF tooling: rejects non-PDF magic bytes, generates real multi-page sample PDF and extracts fields with Page 1 / Page 2 source refs, generates real downloadable PDF report.
+  - Bhasha Assistant RAG: refuses SBI Life quote fabrication, responds in Hindi and Gujarati with source citations.
+  - Rate limiter: blocks requests over threshold.
+- `npm run build`: **PASS** (0 errors, 0 warnings, all 40 routes compiled/generated).
+
+**Bug found and fixed during testing:**
+- `pdf-lib` default `useObjectStreams: true` caused `pdf-parse` to reject generated PDFs (`Invalid PDF structure`). Fixed by passing `{ useObjectStreams: false }` in `src/lib/pdf-tools.ts`.
+- `prefer-const` ESLint error on `initialDeficit` in `src/lib/calculations.ts`. Fixed.
+- `secure` cookie flag on `http://localhost:3000` in production mode (`npm start`). Updated `src/lib/auth.ts` to set `secure: isHttps || (process.env.NODE_ENV === "production" && !isDemoMode())` so local HTTP works while HTTPS production stays strictly `Secure`.
+
+### 2. Live API, Auth, Two-User RLS & Security Suite (37/37 PASS)
+Executed directly against the running production server at `http://localhost:3000`:
+
+| Check | Expected | Actual | Status |
+| --- | --- | --- | --- |
+| `GET /` | 200 | 200 | PASS |
+| CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` | Present | Present | PASS |
+| Unauth `GET /app` | 307 to `/login` | 307 | PASS |
+| Unauth `GET /api/{dashboard,assessments,vault,decoder,assistant}` | 401 | 401 (all 5) | PASS |
+| Public routes `/how-it-works`, `/learn`, `/learn/[slug]`, `/contact`, `/privacy`, `/terms`, `/login`, `/register` | 200 | 200 (all 8) | PASS |
+| `POST /api/auth/register` (User A & User B) | 201 | 201 | PASS |
+| Duplicate email registration | 409 | 409 | PASS |
+| `POST /api/demo/load` (User A) | 200 | 200 | PASS |
+| `GET /api/assessments` (User A) | 2 demo assessments | 2 | PASS |
+| User B `GET /api/assessments/[A-id]` | 404 | 404 | PASS |
+| User B `GET /api/assessments/[A-id]/pdf` | 404 | 404 | PASS |
+| User B `DELETE /api/assessments/[A-id]` | 404 | 404 | PASS |
+| User A `GET /api/assessments/[A-id]/pdf` | Real `%PDF-` bytes | 200 (4983 bytes `%PDF-`) | PASS |
+| User A signed download URL (`/api/files/download?token=...`) | 200 `%PDF-` | 200 | PASS |
+| User B attempting User A's signed download URL | 403 | 403 | PASS |
+| `POST /api/decoder` with fake `.pdf` plain text | 400 (magic bytes rejected) | 400 | PASS |
+| `POST /api/assistant` SBI Life eShield Next premium query | Honest refusal | Refused | PASS |
+| `POST /api/assistant` Gujarati query | Gujarati response | 200 | PASS |
+| `POST /api/assistant` rate limit (>12/min) | 429 | 429 | PASS |
+| `POST /api/contact` invalid payload | 400 | 400 | PASS |
+| `POST /api/contact` valid payload | 201 persisted | 201 | PASS |
+
+### 3. Live Browser Visual Check & Lighthouse (NOT COMPLETED - Environment Block)
+- Attempted end-to-end visual verification in Chrome via the `browser` subagent at `1440px` and `390px`.
+- Blocked by macOS permissions: `EPERM: operation not permitted, open '/Users/harsh/Library/Application Support/Google/Chrome/DevToolsActivePort'`.
+- Consequently, visual breakpoint inspection (1440px, 1024px, 768px, 390px), console error capture inside Chrome, and measured Lighthouse scores **could not be executed** in this environment and are **not claimed**.
+
+---
+
+## Phase D: Security Pass
+
+- **Secrets scan:** Confirmed zero API keys or server secrets in `src/app/` UI or `src/components/`. `GEMINI_API_KEY` is read strictly inside `src/app/api/assistant/route.ts`. `.env.example` contains placeholders only; `.env*` and `.data/` are in `.gitignore`.
+- **Input validation:** All API routes validate payloads with Zod schemas (`src/lib/validation.ts`).
+- **Authentication & Authorization:** HttpOnly HMAC-signed session cookies (`scrypt` + `timingSafeEqual` password hashing in demo mode), middleware redirect on `/app/*`, server-component check in `src/app/app/layout.tsx`, and owner-only checks on every API route and signed file download token.
+- **File upload safety:** Size limit (5 MB), extension check, **magic-bytes check** (`%PDF-`, PNG, JPG headers), files saved outside `public/` in `.data/uploads/`, served via short-expiry HMAC-signed URLs bound to `userId`.
+- **Rate limiting:** Applied to `/api/auth/*`, `/api/contact`, and `/api/assistant`.
+- **Security headers:** Configured in `next.config.ts` (CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS in production, `poweredByHeader: false`, `productionBrowserSourceMaps: false`).
+- **Dependency audit (`npm audit --omit=dev --audit-level=high`):**
+  - `postcss <=8.5.22` (transitive inside `next@15.5.31`) — fix requires breaking upgrade to `next@16.x`.
+  - `zod <4.6.6` — fix requires breaking upgrade to `zod@4.x`.
+  - Left unforced to preserve build stability; track in future upgrade sprint.
+- **Residual risks / not verified:** Not audited for formal IRDAI, DPDP Act, or SOC 2 compliance. Local demo mode stores data on disk in `.data/`; switch to hosted Supabase Postgres + RLS + private Storage (`DEMO_MODE=false`) before any real multi-user deployment.
+
+---
+
+## Phase E: Competition Readiness
+
+- **4-lens review addressed:**
+  1. *SBI Life senior management:* Clear business problem framing, feasibility via phased adoption path (`/how-it-works`), zero implied endorsement.
+  2. *Insurance experts:* Proper terminology (sum assured, PPT, policy term, nominee Section 39, free-look 30 days under IRDAI 2024 framework, waiting period, exclusions), transparent conservative assumptions, visible disclaimers.
+  3. *Technology judges:* Inspectable pure-function math engine, server-side RAG fallback with honest refusals, real PDF parsing + generation, unit tests, rate limiting, security headers, owner-only signed URLs.
+  4. *Potential customers:* 3-step planner under 2 minutes, INR Indian digit grouping, prominent EN/HI/GU switcher, non-pushy educational next steps.
+- **Deliverables created:** `DEMO_SCRIPT.md`, `/how-it-works` page, one-click `Load demo persona` & `Reset demo data` on `/app`.
+
+---
+
+## Phase F: Launch Readiness Checklist
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Custom favicon (`src/app/icon.svg`), titles, meta & OG tags | Done | Configured in `src/app/layout.tsx` |
+| No "Made with AI" / builder badges | Done | Clean custom UI |
+| Privacy Policy (`/privacy`) & Terms (`/terms`) | Done | Plain language, prototype scope clear |
+| Visible disclaimers in footer, PDFs, planner, simulator, decoder | Done | Included across all relevant screens |
+| Custom 404 (`not-found.tsx`) & Error (`error.tsx`) pages | Done | Styled in JEEVAN360 design system |
+| `README.md` & `DEMO_SCRIPT.md` | Done | Complete |
+| Custom domain & HTTPS | Pending user input | Requires hosting/domain setup |
+| Hosted Supabase credentials & SMTP | Pending user input | Migration SQL ready in `supabase/migrations/001_initial_schema.sql` |
+| Server-side `GEMINI_API_KEY` | Optional / user input | Local EN/HI/GU RAG fallback works offline |
+| Legal / compliance review | Pending user input | Required before any public production launch |
+| Chrome visual audit & Lighthouse scores | Blocked (macOS `EPERM`) | Grant terminal/IDE access to Chrome DevTools port and re-run |
+
+
+---
+
+## Phase 2: Production-Grade Fintech Upgrade (2026-12-19)
+
+### Changes Implemented
+1. **Design Tokens & Shell (`globals.css`, `AppShell.tsx`, `ConsentBanner.tsx`)**
+   - Switched strictly to Phase 2 palette (`#10243A` / `#193650` navy, `#087F68` emerald, `#E7F4EF` soft emerald, `#FAFAF7` warm white, `#E6E9ED` border, `#D99A35` warning, `#D9534F` error, `#16845B` success). Removed all orange/rust (`#C86428` / `#B25620`) accents.
+   - Removed the dark gradient hero & 0% ring from `/app` and replaced with a calm financial-console layout.
+   - Grouped sidebar navigation under `Plan`, `Learn`, `Protect`, and `Account` (added `/app/learn`, `/app/calculators`, `/app/claims`, `/app/settings`).
+   - Added **Global Search Command Palette (`Cmd/Ctrl+K`)** backed by `/api/search`.
+   - Added **Notification Bell dropdown** backed by `/api/notifications` with unread counter and mark-all-read.
+   - Replaced bottom name/email block with an interactive **User Menu** (Profile/Settings, Language, Sign out).
+   - Removed raw `DEMO_MODE` badge; displays discreet `"Sample data"` pill with tooltip only when sample records exist.
+   - Added persistent **Cookie / Consent Banner** (`ConsentBanner.tsx`).
+   - Removed duplicate language selector from Bhasha Assistant page.
+
+2. **Dashboard (`/app`) & 6-Step Protection Planner (`/app/planner`)**
+   - Dashboard: single summary band (Annual Income, Required Cover, Existing Cover, Gap) + horizontal stacked gap bar, assessment history trend chart (Recharts), activity timeline, compact quick-actions row, dynamic **Next steps** list with real progress count, upcoming renewals, and assessment-driven recommended reading.
+   - Planner: rebuilt as a **6-step wizard** (`1. Personal`, `2. Family`, `3. Liabilities`, `4. Existing Cover`, `5. Goals & Savings`, `6. Result`) with compact numbered stepper, empty guided fields (`EMPTY_PROTECTION_INPUTS`), explicit `"Use sample persona"`, debounced **DB draft autosave** (`/api/planner-draft`), resume banner, Reset confirmation modal, sticky live estimate panel with stacked bar, formula/assumptions toggle, and Step 6 PDF download + next actions.
+
+3. **FutureLife Simulator (`/app/simulator`) & Reports (`/app/reports`)**
+   - Simulator loads the user's latest saved assessment automatically (`"Based on your assessment of <date>"`).
+   - Added **5 transparent scenario presets** (`Primary earner unavailable`, `Loss of monthly income`, `Unexpected responsibility`, `Increased education costs`, `Outstanding loan obligations`).
+   - Displays runway in **years and months**, first shortfall year, depletion marker line, **year-by-year reconciliation table**, and **save/delete simulations** via `/api/simulations`.
+   - Reports table upgraded with status badges (`Covered` / `Gap identified`), inline full report view toggle, side-by-side comparison deltas, and real PDF download.
+
+4. **Multilingual Content, Two-Pane Assistant (`/app/assistant`) & Two-Pane Decoder (`/app/decoder`)**
+   - Expanded `src/lib/articles.ts` to **21 original, cited articles across 7 categories**.
+   - Created `src/lib/glossary.ts` with **42 insurance terms translated across EN, HI, and GU** (flagged for native-speaker review before public launch).
+   - Assistant rebuilt as a **two-pane layout** (left: searchable 42-term glossary; right: messages with copy, thumbs feedback, regenerate, source chips, safe suggestions).
+   - Decoder rebuilt as a **two-pane review screen** (left: PDF iframe preview with `#page=N`; right: extracted fields with **Jump to page**, `Not found in document` badge, processing stages, and `Save to Vault` link).
+
+5. **Vault (`/app/vault`), In-App Learn (`/app/learn`), Calculators (`/app/calculators`), Claims (`/app/claims`), Settings (`/app/settings`)**
+   - Fixed Vault toolbar (working search input, category filter, sort), status badges (`Active`, `Renews in Nd`, `Expired / Overdue`), and added **Family & Nominees** tab backed by `/api/family`.
+   - Added `/app/learn` inside the app shell with bookmarks and assessment-driven recommendations.
+   - Added `/app/calculators` (Education/Inflation future cost, Retirement corpus, Illustrative term range).
+   - Added `/app/claims` (Interactive document checklist linked to Vault categories + consented callback lead form backed by `/api/callbacks`).
+   - Added `/app/settings` (Profile, language, notification preferences, password change, JSON data export `/api/settings/export`, cascading account deletion with confirmation).
+
+### Verification Evidence (Phase 2)
+- `npm run typecheck`: **PASS** (`0` errors)
+- `npm test`: **PASS** (`3` test files, **`22/22` tests passed** — including 21 articles check, 42 EN/HI/GU glossary terms check, 5 scenario presets, runway/series zero-year reconciliation, additional calculators, PDF magic bytes/extraction/generation, RAG refusals, rate limiter)
+- `npm run build`: **PASS** (`68/68` routes compiled cleanly)
+- Phase 2 live API & isolation suite: **`16/16` PASS** (401 auth checks, two-user `/api/family` isolation, real notifications, global search, simulations, JSON export, callback lead persistence, cascading account deletion)
+- Unverified in this environment: Live Chrome screenshots in `/docs/screenshots` and Lighthouse scores remain **unverified** due to the macOS `EPERM` block on Chrome's `DevToolsActivePort`.
