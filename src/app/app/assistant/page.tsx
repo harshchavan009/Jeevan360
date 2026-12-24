@@ -147,7 +147,7 @@ export default function AssistantPage() {
             ))}
           </select>
           <span className="text-[11px] font-medium px-2.5 py-1 rounded-[4px] bg-[var(--color-subtle)] text-[var(--color-text-secondary)]">
-            {providerConfigured ? "Live LLM (server-side)" : "Local educational fallback"}
+            {providerConfigured ? "Live AI (RAG grounded)" : "Local educational mode"}
           </span>
           {messages.length > 0 && (
             <button type="button" onClick={handleClear} className="btn-secondary !h-8 !px-3 !text-xs">
@@ -253,10 +253,34 @@ export default function AssistantPage() {
                           <button type="button" onClick={() => handleCopy(m.id, m.content)} className="hover:text-[var(--color-navy)] p-0.5 cursor-pointer" aria-label="Copy response">
                             {copiedId === m.id ? <Check className="w-3.5 h-3.5 text-[var(--color-forest)]" /> : <Copy className="w-3.5 h-3.5" />}
                           </button>
-                          <button type="button" onClick={() => setFeedbackMap((p) => ({ ...p, [m.id]: "up" }))} className={`p-0.5 cursor-pointer ${feedbackMap[m.id] === "up" ? "text-[var(--color-forest)]" : ""}`} aria-label="Helpful">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFeedbackMap((p) => ({ ...p, [m.id]: "up" }));
+                              fetch("/api/feedback", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ messageId: m.id, vote: "up" }),
+                              }).catch(() => {});
+                            }}
+                            className={`p-0.5 cursor-pointer ${feedbackMap[m.id] === "up" ? "text-[var(--color-forest)]" : ""}`}
+                            aria-label="Helpful"
+                          >
                             <ThumbsUp className="w-3.5 h-3.5" />
                           </button>
-                          <button type="button" onClick={() => setFeedbackMap((p) => ({ ...p, [m.id]: "down" }))} className={`p-0.5 cursor-pointer ${feedbackMap[m.id] === "down" ? "text-[var(--color-crimson)]" : ""}`} aria-label="Not helpful">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFeedbackMap((p) => ({ ...p, [m.id]: "down" }));
+                              fetch("/api/feedback", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ messageId: m.id, vote: "down" }),
+                              }).catch(() => {});
+                            }}
+                            className={`p-0.5 cursor-pointer ${feedbackMap[m.id] === "down" ? "text-[var(--color-crimson)]" : ""}`}
+                            aria-label="Not helpful"
+                          >
                             <ThumbsDown className="w-3.5 h-3.5" />
                           </button>
                           {idx === messages.length - 1 && messages[idx - 1]?.role === "user" && (

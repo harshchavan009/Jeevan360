@@ -203,3 +203,29 @@ Executed directly against the running production server at `http://localhost:300
 - `npm run build`: **PASS** (`72/72` routes compiled cleanly)
 - Live Phase 3 Auth Persistence & Feature Suite: **`18/18` PASS** (register + title case, logout revokes session `401`, 3x login with mixed case/spaces, unknown email & wrong password errors, reset failed bucket, multiple sessions tracked & revoked, dev password reset flow, `%PDF-` sample policy endpoint, `/about` `200`, support ticket `201`, cascading account delete `200`).
 - **Unverified in this environment:** Automated Chrome browser screenshots (`/docs/screenshots`) and measured Lighthouse scores remain unverified due to macOS `EPERM` on Chrome's `DevToolsActivePort`.
+
+
+---
+
+## Phase 4: RAG Pipeline, Legal Pages, Feedback & Admin Pilot Console (2026-12-24)
+
+### Changes Implemented
+- **Server-Side AI Env Setup:** Configured `GEMINI_API_KEY` and `GEMINI_MODEL` exclusively in `.env.local` (verified gitignored via `git check-ignore -v .env.local`; never committed or leaked into client bundles).
+- **RAG Pipeline (`src/lib/rag.ts`):** Indexes all **21 articles**, **42 multilingual glossary terms**, and core IRDAI knowledge chunks with weighted keyword + token retrieval returning top grounded excerpts and clickable source chips.
+- **Bhasha Assistant Upgrade (`/api/assistant`, `/api/assistant/conversations`, `/api/feedback`):** Added conversation CRUD, persisted thumbs up/down feedback, strict source grounding, honest `"Live AI"` vs `"Local educational mode"` badge, and graceful fallback when the upstream LLM returns non-200.
+- **Legal & Admin Pages:** Added dedicated `/disclaimer` page linked in footer, protected `/admin` pilot metrics console, and `/api/admin/metrics` returning **aggregate counts only (zero personal data)**.
+
+### Verification Evidence (Phase 4)
+- `npm run typecheck`: **PASS** (`0` errors)
+- `npm test`: **PASS** (`3` files, **`22/22` tests passed**)
+- `npm run build`: **PASS** (`77/77` routes compiled cleanly)
+- Secret leak scan (`src/` and `.next/static/`): **CLEAN (zero leaks)**
+- Live endpoint checks:
+  - `GET /disclaimer` → `200`
+  - Unauth `GET /admin` → `307` redirect
+  - Unauth `GET /api/admin/metrics` → `401`
+  - Auth `GET /api/admin/metrics` → `200` (`21` articles, `7` categories, `42` glossary terms)
+  - `POST /api/assistant/conversations` → `201`, `DELETE` → `200`
+  - `POST /api/assistant` → `200` (`sources=3`, `providerConfigured=True`, `mode=local_rag_fallback` — upstream Gemini endpoint rejected the supplied `AQ.Ab8...` token format, so the grounded fallback responded cleanly without crashing)
+  - `POST /api/feedback` → `200`
+- **Still unverified in this environment:** Automated Chrome screenshots (`/docs/screenshots`), measured Lighthouse scores (macOS `EPERM` on Chrome `DevToolsActivePort`), live Gemini generation with a valid Google AI Studio `AIza...` key, and native-speaker review of Hindi/Gujarati translations.

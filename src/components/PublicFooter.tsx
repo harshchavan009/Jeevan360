@@ -49,6 +49,7 @@ export function PublicFooter() {
             <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
               <li><Link href="/privacy" className="hover:text-[var(--color-navy)]">{t.footerPrivacy}</Link></li>
               <li><Link href="/terms" className="hover:text-[var(--color-navy)]">{t.footerTerms}</Link></li>
+              <li><Link href="/disclaimer" className="hover:text-[var(--color-navy)]">Disclaimer</Link></li>
             </ul>
           </div>
         </div>
