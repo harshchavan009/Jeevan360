@@ -1,3 +1,4 @@
+import zlib from "node:zlib";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { ProtectionBreakdown, ProtectionInputs } from "./calculations";
 import { formatINR } from "./format";
@@ -32,8 +33,46 @@ function escapePdfText(text: string): string {
     .replace(/[^\x20-\x7E\n]/g, " ");
 }
 
+function extractPdfStreamsFallback(buffer: Buffer): string[] {
+  const raw = buffer.toString("latin1");
+  if (!raw.includes("%%EOF")) return [];
+
+  const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  const pages: string[] = [];
+  let match: RegExpExecArray | null;
+
+  while ((match = streamRegex.exec(raw)) !== null) {
+    const chunk = Buffer.from(match[1] ?? "", "latin1");
+    let decoded = "";
+    try {
+      decoded = zlib.inflateSync(chunk).toString("latin1");
+    } catch {
+      decoded = chunk.toString("latin1");
+    }
+    if (!decoded.includes("BT") && !decoded.includes("Tj") && !decoded.includes("TJ")) continue;
+
+    const textParts: string[] = [];
+    // Match both literal strings (...) Tj and hex strings <...> Tj in order
+    const tokenRegex = /(?:\(([^()]*)\)|<([0-9A-Fa-f\s]+)>)\s*Tj/g;
+    let tm: RegExpExecArray | null;
+    while ((tm = tokenRegex.exec(decoded)) !== null) {
+      if (tm[1] !== undefined) {
+        textParts.push(tm[1].replace(/\\([()\\])/g, "$1"));
+      } else if (tm[2] !== undefined) {
+        const hex = tm[2].replace(/\s+/g, "");
+        if (hex.length >= 2 && hex.length % 2 === 0) {
+          textParts.push(Buffer.from(hex, "hex").toString("latin1"));
+        }
+      }
+    }
+    const pageText = textParts.join(" ").replace(/\s+/g, " ").trim();
+    if (pageText.length > 0) pages.push(pageText);
+  }
+  return pages;
+}
+
 /**
- * Extract per-page text using pdf-parse when available, falling back to basic literal stream scan.
+ * Extract per-page text using pdf-parse when available, falling back to safe zlib/literal stream scan.
  */
 export async function extractPdfPages(buffer: Buffer): Promise<{ pages: string[]; warnings: string[] }> {
   const warnings: string[] = [];
@@ -75,6 +114,11 @@ export async function extractPdfPages(buffer: Buffer): Promise<{ pages: string[]
     }
     return { pages: collectedPages.length > 0 ? collectedPages : [""], warnings };
   } catch (err) {
+    // Fallback for valid PDFs (e.g. pdf-lib Flate streams) when legacy pdf-parse throws in bundled runtimes
+    const fallbackPages = extractPdfStreamsFallback(buffer);
+    if (fallbackPages.length > 0) {
+      return { pages: fallbackPages, warnings };
+    }
     throw new Error(
       `Could not parse PDF structure (file may be corrupted or encrypted): ${
         err instanceof Error ? err.message : "unknown error"
