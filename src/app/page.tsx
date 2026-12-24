@@ -155,7 +155,7 @@ export default function HomePage() {
           <img
             src="/images/hero-family.jpg"
             alt="Smiling multi-generational Indian family enjoying time outdoors in a riverside garden"
-            className="w-full h-full object-cover object-center"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
           <div
             className="absolute inset-0"
