@@ -315,7 +315,7 @@ export default function VaultPage() {
           ) : (
             <div className="surface-panel bg-white overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--color-canvas)] border-b border-[var(--color-border)] text-[11px] uppercase tracking-wider text-[var(--color-text-muted)]">
+                <thead className="bg-[var(--color-canvas)] border-b border-[var(--color-border)] text-[11px] text-[var(--color-text-muted)]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Document</th>
                     <th className="px-4 py-3 font-semibold">Category</th>
@@ -392,7 +392,7 @@ export default function VaultPage() {
           ) : (
             <div className="surface-panel bg-white overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--color-canvas)] border-b border-[var(--color-border)] text-[11px] uppercase tracking-wider text-[var(--color-text-muted)]">
+                <thead className="bg-[var(--color-canvas)] border-b border-[var(--color-border)] text-[11px] text-[var(--color-text-muted)]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Name</th>
                     <th className="px-4 py-3 font-semibold">Relationship</th>

@@ -49,7 +49,7 @@ export default async function ArticleDetailPage({
           </header>
 
           <section className="rounded-[6px] bg-[var(--color-subtle)] p-5 space-y-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-navy)]">
+            <h2 className="text-xs font-semibold text-[var(--color-navy)]">
               Key takeaways
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--color-text-secondary)]">

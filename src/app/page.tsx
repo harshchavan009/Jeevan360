@@ -215,7 +215,7 @@ export default function HomePage() {
 
           <div className="relative z-10 h-full container-page flex flex-col justify-center items-start text-left max-w-none">
             <div className="max-w-xl space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#9FE3DA]">
+              <p className="text-xs font-semibold text-[#9FE3DA]">
                 {activeSlide.eyebrow}
               </p>
               <h1 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-white leading-[1.18]">
@@ -279,7 +279,7 @@ export default function HomePage() {
         {/* Clean Non-Overlapping Life-Goals Row */}
         <section className="bg-white border-b border-[var(--color-border)]">
           <div className="container-page py-10">
-            <p className="text-center text-xs font-bold uppercase tracking-wider text-[var(--color-teal)] mb-7">
+            <p className="text-center text-xs font-bold text-[var(--color-teal)] mb-7">
               {t.goalStripHeading}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
@@ -312,7 +312,7 @@ export default function HomePage() {
         {/* How It Works in 3 Simple Steps */}
         <section className="container-page py-14 border-b border-[var(--color-border)]">
           <div className="max-w-2xl mb-8">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+            <p className="text-xs font-semibold text-[var(--color-teal)]">
               Simple 3-step journey
             </p>
             <h2 className="text-2xl font-bold text-[var(--color-navy)] mt-1">
@@ -342,7 +342,7 @@ export default function HomePage() {
                 key={item.step}
                 className="border-t-2 border-[var(--color-navy)] pt-4 space-y-2"
               >
-                <span className="text-xs font-extrabold tracking-widest text-[var(--color-teal)] tabular-nums">
+                <span className="text-xs font-extrabold text-[var(--color-teal)] tabular-nums">
                   STEP {item.step}
                 </span>
                 <h3 className="text-base font-bold text-[var(--color-navy)]">{item.title}</h3>
@@ -359,7 +359,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+                <p className="text-xs font-semibold text-[var(--color-teal)]">
                   Explore the workspace
                 </p>
                 <h2 className="text-2xl font-bold text-[var(--color-navy)] mt-1">
@@ -404,7 +404,7 @@ export default function HomePage() {
               <div className="surface-panel p-6 bg-white space-y-4">
                 <div className="flex items-start justify-between gap-2 pb-4 border-b border-[var(--color-border)]">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <p className="text-xs font-semibold text-[var(--color-text-muted)]">
                       Example family calculation
                     </p>
                     <h2 className="text-base font-bold text-[var(--color-navy)] mt-0.5">
@@ -453,7 +453,7 @@ export default function HomePage() {
 
                 <div className="pt-4 border-t border-[var(--color-border)] space-y-2.5">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <span className="text-xs font-semibold text-[var(--color-text-muted)]">
                       Estimated gap
                     </span>
                     <span className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">
@@ -485,7 +485,7 @@ export default function HomePage() {
           <div className="container-page">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#9FE3DA]">
+                <p className="text-xs font-semibold text-[#9FE3DA]">
                   Know your policyholder basics
                 </p>
                 <h2 className="text-2xl font-bold text-white mt-1">
@@ -534,7 +534,7 @@ export default function HomePage() {
         <section className="container-page py-14 border-b border-[var(--color-border)]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+              <p className="text-xs font-semibold text-[var(--color-teal)]">
                 Learn Hub
               </p>
               <h2 className="text-2xl font-bold text-[var(--color-navy)] mt-1">
@@ -580,7 +580,7 @@ export default function HomePage() {
         <section className="container-page py-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-4 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+              <p className="text-xs font-semibold text-[var(--color-teal)]">
                 Common questions
               </p>
               <h2 className="text-2xl font-bold text-[var(--color-navy)]">

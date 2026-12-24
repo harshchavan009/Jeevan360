@@ -61,7 +61,7 @@ export default function ContactPage() {
       <main className="flex-1 container-page py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+            <p className="text-xs font-semibold text-[var(--color-teal)]">
               Contact & Feedback
             </p>
             <h1 className="text-3xl font-extrabold text-[var(--color-navy)]">

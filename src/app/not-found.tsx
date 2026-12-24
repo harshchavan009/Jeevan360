@@ -12,7 +12,7 @@ export default function NotFound() {
           <div className="inline-flex items-center justify-center w-11 h-11 rounded-[8px] bg-[var(--color-subtle)] text-[var(--color-navy)] mx-auto">
             <ShieldCheck className="w-5 h-5" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+          <p className="text-xs font-semibold text-[var(--color-text-muted)]">
             Error 404
           </p>
           <h1 className="text-2xl font-bold">Page not found</h1>

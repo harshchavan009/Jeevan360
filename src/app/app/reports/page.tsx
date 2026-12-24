@@ -74,7 +74,7 @@ export default function ReportsPage() {
         <>
           <div className="surface-panel bg-white overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[var(--color-canvas)] border-b border-[var(--color-border)] text-[var(--color-text-muted)] text-[11px] uppercase tracking-wider">
+              <thead className="bg-[var(--color-canvas)] border-b border-[var(--color-border)] text-[var(--color-text-muted)] text-[11px]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Report</th>
                   <th className="px-4 py-3 font-semibold text-right">Net Need</th>
@@ -161,7 +161,7 @@ export default function ReportsPage() {
               {itemA && itemB && (
                 <div className="overflow-x-auto pt-2">
                   <table className="w-full text-left text-sm tabular-nums">
-                    <thead className="bg-[var(--color-subtle)] text-xs uppercase text-[var(--color-navy)]">
+                    <thead className="bg-[var(--color-subtle)] text-xs text-[var(--color-navy)]">
                       <tr>
                         <th className="px-3 py-2 font-semibold">Component</th>
                         <th className="px-3 py-2 font-semibold text-right">{itemA.label}</th>

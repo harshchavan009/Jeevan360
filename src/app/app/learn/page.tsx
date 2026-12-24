@@ -61,7 +61,7 @@ export default function AppLearnPage() {
       </header>
 
       <section className="space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-teal)]">
+        <h2 className="text-xs font-bold text-[var(--color-teal)]">
           Recommended for you {hasGap ? "(based on your protection gap)" : ""}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -42,11 +42,6 @@ export function PublicHeader() {
     { href: "/contact", label: t.navContact },
   ];
 
-  const formatNavLabel = (text: string) =>
-    text === text.toUpperCase() && /^[A-Z\s]+$/.test(text)
-      ? text.charAt(0) + text.slice(1).toLowerCase()
-      : text;
-
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -69,7 +64,7 @@ export function PublicHeader() {
                   : "text-[var(--color-text-secondary)] hover:text-[var(--color-navy)] hover:bg-[var(--color-subtle)]/60"
               }`}
             >
-              {formatNavLabel(item.label)}
+              {item.label}
             </Link>
           ))}
         </nav>
@@ -134,7 +129,7 @@ export function PublicHeader() {
                     : "text-[var(--color-navy)] hover:bg-[var(--color-subtle)]"
                 }`}
               >
-                {formatNavLabel(item.label)}
+                {item.label}
               </Link>
             ))}
           </nav>

@@ -15,7 +15,7 @@ export default function HowItWorksPage() {
       <PublicHeader />
       <main className="flex-1 container-page py-12 space-y-12">
         <header className="max-w-3xl space-y-3 border-b border-[var(--color-border)] pb-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+          <p className="text-xs font-semibold text-[var(--color-teal)]">
             Competition Presentation
           </p>
           <h1 className="text-3xl font-extrabold text-[var(--color-navy)]">
@@ -42,7 +42,7 @@ export default function HowItWorksPage() {
               language friction across regional households.
             </p>
             <div className="surface-panel p-4 bg-white space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-navy)]">
+              <p className="text-xs font-semibold text-[var(--color-navy)]">
                 Cited Public Sources
               </p>
               <ul className="space-y-1.5 text-xs">
@@ -92,7 +92,7 @@ export default function HowItWorksPage() {
           <div className="lg:col-span-8">
             <div className="overflow-x-auto surface-panel bg-white">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--color-subtle)] text-[var(--color-navy)] text-xs uppercase tracking-wider">
+                <thead className="bg-[var(--color-subtle)] text-[var(--color-navy)] text-xs">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Dimension</th>
                     <th className="px-4 py-3 font-semibold">Typical Quote Calculator</th>
@@ -147,7 +147,7 @@ export default function HowItWorksPage() {
             </p>
             <div className="overflow-x-auto surface-panel bg-white">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--color-subtle)] text-[var(--color-navy)] text-xs uppercase tracking-wider">
+                <thead className="bg-[var(--color-subtle)] text-[var(--color-navy)] text-xs">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Metric</th>
                     <th className="px-4 py-3 font-semibold">Measurement Method</th>

@@ -155,7 +155,7 @@ export default function AssistantPage() {
         {/* Left Pane: Multilingual Glossary Quick Lookup (42 terms) */}
         <aside className="lg:col-span-4 surface-panel bg-white p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-navy)] inline-flex items-center gap-1.5">
+            <h2 className="text-xs font-bold text-[var(--color-navy)] inline-flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5 text-[var(--color-teal)]" /> Glossary ({INSURANCE_GLOSSARY.length} terms)
             </h2>
           </div>

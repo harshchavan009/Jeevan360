@@ -23,7 +23,7 @@ export default function GlossaryPage() {
       <PublicHeader />
       <main className="flex-1 container-page py-12 max-w-4xl space-y-6">
         <header className="space-y-2 border-b border-[var(--color-border)] pb-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+          <p className="text-xs font-semibold text-[var(--color-teal)]">
             Life Insurance Glossary
           </p>
           <h1 className="text-3xl font-extrabold text-[var(--color-navy)]">

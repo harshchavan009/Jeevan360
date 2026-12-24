@@ -19,7 +19,7 @@ export function PublicFooter() {
           </div>
 
           <div className="md:col-span-2 space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <h3 className="text-xs font-semibold text-[var(--color-text-muted)]">
               {t.footerProduct}
             </h3>
             <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
@@ -31,7 +31,7 @@ export function PublicFooter() {
           </div>
 
           <div className="md:col-span-2 space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <h3 className="text-xs font-semibold text-[var(--color-text-muted)]">
               {t.footerResources}
             </h3>
             <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
@@ -43,7 +43,7 @@ export function PublicFooter() {
           </div>
 
           <div className="md:col-span-3 space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <h3 className="text-xs font-semibold text-[var(--color-text-muted)]">
               {t.footerLegal}
             </h3>
             <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">

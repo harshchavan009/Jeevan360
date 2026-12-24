@@ -55,7 +55,7 @@ export default function LearnPage() {
       <PublicHeader />
       <main className="flex-1 container-page py-12 space-y-8">
         <header className="space-y-2 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+          <p className="text-xs font-semibold text-[var(--color-teal)]">
             Learn Hub
           </p>
           <h1 className="text-3xl font-extrabold text-[var(--color-navy)]">

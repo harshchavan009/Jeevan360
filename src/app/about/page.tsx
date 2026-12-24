@@ -15,7 +15,7 @@ export default function AboutPage() {
       <PublicHeader />
       <main className="flex-1 container-page py-12 max-w-4xl space-y-10">
         <header className="space-y-2 border-b border-[var(--color-border)] pb-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+          <p className="text-xs font-semibold text-[var(--color-teal)]">
             About JEEVAN360
           </p>
           <h1 className="text-3xl font-extrabold text-[var(--color-navy)]">
@@ -57,7 +57,7 @@ export default function AboutPage() {
           </p>
           <div className="surface-panel bg-white overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[var(--color-subtle)] text-xs uppercase text-[var(--color-navy)]">
+              <thead className="bg-[var(--color-subtle)] text-xs text-[var(--color-navy)]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Metric</th>
                   <th className="px-4 py-3 font-semibold">How it is measured</th>
@@ -94,7 +94,7 @@ export default function AboutPage() {
               { step: "Phase 3", title: "Scale & OCR", body: "Additional Indian languages, OCR for scanned PDFs, and verified insurer CIS ingestion." },
             ].map((item) => (
               <div key={item.step} className="border-t-2 border-[var(--color-teal)] pt-3 space-y-1">
-                <p className="text-xs font-bold text-[var(--color-teal)] uppercase">{item.step}</p>
+                <p className="text-xs font-bold text-[var(--color-teal)]">{item.step}</p>
                 <h3 className="font-bold text-[var(--color-navy)]">{item.title}</h3>
                 <p className="text-xs text-[var(--color-text-secondary)]">{item.body}</p>
               </div>

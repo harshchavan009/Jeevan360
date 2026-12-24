@@ -27,7 +27,7 @@ export default async function AdminPage() {
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+            <p className="text-xs font-semibold text-[var(--color-teal)]">
               Protected Console · Aggregate Pilot Data Only
             </p>
             <h1 className="text-2xl font-extrabold text-[var(--color-navy)] mt-1">
@@ -45,7 +45,7 @@ export default async function AdminPage() {
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {stats.map((s) => (
             <div key={s.label} className="surface-panel p-4 bg-white">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+              <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
                 {s.label}
               </p>
               <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1">

@@ -293,7 +293,7 @@ export default function DecoderPage() {
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[var(--color-border)] text-[var(--color-text-muted)] uppercase">
+                    <thead className="border-b border-[var(--color-border)] text-[var(--color-text-muted)]">
                       <tr>
                         <th className="px-4 py-2.5 font-semibold">Field</th>
                         <th className="px-4 py-2.5 font-semibold">Value</th>

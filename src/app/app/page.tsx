@@ -222,7 +222,7 @@ export default function DashboardPage() {
       <section className="surface-panel bg-white overflow-hidden">
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--color-border)]">
           <div className="p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
               Annual Income
             </p>
             <p className="text-xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1" title={latest ? formatINR(latest.inputs.annualIncome) : ""}>
@@ -233,7 +233,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <div className="p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
               Required Cover (Net)
             </p>
             <p className="text-xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1" title={latest ? formatINR(latest.breakdown.netRequirement) : ""}>
@@ -244,7 +244,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <div className="p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
               Existing Cover
             </p>
             <p className="text-xl font-extrabold tabular-nums text-[var(--color-forest)] mt-1" title={latest ? formatINR(latest.breakdown.existingCoverTotal) : ""}>
@@ -255,7 +255,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <div className="p-5 bg-[var(--color-canvas)]/50">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
               Protection Score
             </p>
             <p className="text-xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1">

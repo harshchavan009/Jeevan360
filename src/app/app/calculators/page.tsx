@@ -87,7 +87,7 @@ export default function CalculatorsPage() {
             <label className="block space-y-1"><span>Years until goal</span><input type="number" min={0} max={40} value={eduYears} onChange={(e) => setEduYears(Number(e.target.value))} className="field-input tabular-nums" /></label>
           </div>
           <div className="pt-3 border-t border-[var(--color-border)] space-y-1">
-            <p className="text-[11px] uppercase text-[var(--color-text-muted)] font-semibold">Projected future cost</p>
+            <p className="text-[11px] text-[var(--color-text-muted)] font-semibold">Projected future cost</p>
             <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">
               {eduCost > 0 ? formatINR(eduFuture) : "Enter a cost"}
             </p>
@@ -110,7 +110,7 @@ export default function CalculatorsPage() {
             <label className="block space-y-1"><span>Post-ret return %</span><input type="number" step={0.5} min={0} max={15} value={retReturn} onChange={(e) => setRetReturn(Number(e.target.value))} className="field-input tabular-nums" /></label>
           </div>
           <div className="pt-3 border-t border-[var(--color-border)] space-y-1">
-            <p className="text-[11px] uppercase text-[var(--color-text-muted)] font-semibold">Indicative corpus needed</p>
+            <p className="text-[11px] text-[var(--color-text-muted)] font-semibold">Indicative corpus needed</p>
             <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">
               {retExpense > 0 ? formatINR(retirement.corpusRequired) : "Enter expense"}
             </p>
@@ -130,7 +130,7 @@ export default function CalculatorsPage() {
             <InrInput id="calc-aff-prem" label="Annual premium quote (from insurer)" value={quotedAnnualPremium} onChange={setQuotedAnnualPremium} />
           </div>
           <div className="pt-3 border-t border-[var(--color-border)] space-y-1">
-            <p className="text-[11px] uppercase text-[var(--color-text-muted)] font-semibold">Share of annual income</p>
+            <p className="text-[11px] text-[var(--color-text-muted)] font-semibold">Share of annual income</p>
             <p className="text-2xl font-extrabold tabular-nums text-[var(--color-teal)]">
               {annualIncome > 0 && quotedAnnualPremium > 0 ? `${shareOfIncomePct}%` : "Enter both values"}
             </p>

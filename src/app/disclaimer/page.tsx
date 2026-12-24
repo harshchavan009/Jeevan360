@@ -12,7 +12,7 @@ export default function DisclaimerPage() {
       <PublicHeader />
       <main className="flex-1 container-page py-12 max-w-3xl space-y-6">
         <header className="border-b border-[var(--color-border)] pb-5 space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+          <p className="text-xs font-semibold text-[var(--color-teal)]">
             Legal & Scope
           </p>
           <h1 className="text-3xl font-extrabold text-[var(--color-navy)]">Disclaimer</h1>

@@ -75,7 +75,7 @@ export default function PublicSimulatorPage() {
       <main className="flex-1 container-page py-12 space-y-8">
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
           <div className="space-y-1.5 max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+            <p className="text-xs font-semibold text-[var(--color-teal)]">
               Interactive Preview
             </p>
             <h1 className="text-3xl font-extrabold text-[var(--color-navy)]">
@@ -236,7 +236,7 @@ export default function PublicSimulatorPage() {
           <section className="lg:col-span-8 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="surface-panel p-5 bg-white border-l-4 border-l-[#D99A35] space-y-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#D99A35]">
+                <p className="text-xs font-semibold text-[#D99A35]">
                   Scenario A ({formatINRCompact(scenarioACover)} cover)
                 </p>
                 <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">
@@ -249,7 +249,7 @@ export default function PublicSimulatorPage() {
                 </p>
               </div>
               <div className="surface-panel p-5 bg-white border-l-4 border-l-[#0D7A6E] space-y-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+                <p className="text-xs font-semibold text-[var(--color-teal)]">
                   Scenario B ({formatINRCompact(scenarioBCover)} cover)
                 </p>
                 <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">

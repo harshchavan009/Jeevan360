@@ -472,7 +472,7 @@ export default function PlannerPage() {
 
             {/* What Changes Your Gap (live what-if sensitivities using shared engine) */}
             <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 space-y-2 text-xs">
-              <p className="font-bold text-[var(--color-navy)] uppercase tracking-wider text-[11px]">What changes your gap</p>
+              <p className="font-bold text-[var(--color-navy)] text-[11px]">What changes your gap</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
                 <div className="bg-white rounded-[6px] border border-[var(--color-border)] p-2.5">
                   <p className="text-[var(--color-text-muted)]">Add ₹50 L term cover</p>
@@ -522,7 +522,7 @@ export default function PlannerPage() {
         {/* Sticky Live Estimate Panel */}
         <aside className="lg:col-span-5 surface-panel p-6 bg-white space-y-5 lg:sticky lg:top-20">
           <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
               Live estimated gap
             </p>
             {hasAnyFinancialInput ? (

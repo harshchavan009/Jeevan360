@@ -91,7 +91,7 @@ export default function PoliciesPage() {
 
       <div className="surface-panel p-5 bg-white flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Total active life cover tracked</p>
+          <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">Total active life cover tracked</p>
           <p className="text-2xl font-extrabold tabular-nums text-[var(--color-teal)] mt-0.5">{formatINR(totalActiveCover)}</p>
         </div>
         <p className="text-xs text-[var(--color-text-secondary)] max-w-md">
@@ -136,7 +136,7 @@ export default function PoliciesPage() {
       ) : (
         <div className="surface-panel bg-white overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[var(--color-canvas)] border-b border-[var(--color-border)] text-[11px] uppercase text-[var(--color-text-muted)]">
+            <thead className="bg-[var(--color-canvas)] border-b border-[var(--color-border)] text-[11px] text-[var(--color-text-muted)]">
               <tr>
                 <th className="px-4 py-3 font-semibold">Insurer / Type</th>
                 <th className="px-4 py-3 font-semibold text-right">Sum Assured</th>

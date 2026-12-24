@@ -208,7 +208,7 @@ export default function SimulatorPage() {
 
       {/* 5 Scenario Presets */}
       <section className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+        <p className="text-xs font-semibold text-[var(--color-text-muted)]">
           Scenario preset
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
@@ -304,7 +304,7 @@ export default function SimulatorPage() {
         <section className="lg:col-span-8 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="surface-panel p-5 bg-white border-l-4 border-l-[#D99A35] space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-navy)]">
+              <p className="text-xs font-semibold text-[var(--color-navy)]">
                 Scenario A · Current resources
               </p>
               <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">
@@ -315,7 +315,7 @@ export default function SimulatorPage() {
               </p>
             </div>
             <div className="surface-panel p-5 bg-white border-l-4 border-l-[#087F68] space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-teal)]">
+              <p className="text-xs font-semibold text-[var(--color-teal)]">
                 Scenario B · +{formatINRCompact(additionalCoverB)} cover
               </p>
               <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">
@@ -357,11 +357,11 @@ export default function SimulatorPage() {
           {/* Year-by-Year Reconciliation Table */}
           <div className="surface-panel bg-white overflow-hidden">
             <div className="px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-canvas)]">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-navy)]">Year-by-year reconciliation</h3>
+              <h3 className="text-xs font-bold text-[var(--color-navy)]">Year-by-year reconciliation</h3>
             </div>
             <div className="max-h-64 overflow-y-auto overflow-x-auto">
               <table className="w-full text-left text-xs tabular-nums">
-                <thead className="bg-white sticky top-0 border-b border-[var(--color-border)] text-[var(--color-text-muted)] uppercase">
+                <thead className="bg-white sticky top-0 border-b border-[var(--color-border)] text-[var(--color-text-muted)]">
                   <tr>
                     <th className="px-4 py-2 font-semibold">Year</th>
                     <th className="px-4 py-2 font-semibold text-right">Annual Need</th>
