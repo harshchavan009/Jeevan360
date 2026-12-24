@@ -13,7 +13,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { LANGUAGE_LABELS } from "@/lib/i18n";
 import { INSURANCE_GLOSSARY } from "@/lib/glossary";
 import type { SupportedLanguage } from "@/lib/knowledge-base";
 import type { StoredChatMessage } from "@/lib/server-store";
@@ -38,7 +37,7 @@ const SAFE_SUGGESTIONS: Record<SupportedLanguage, string[]> = {
 };
 
 export default function AssistantPage() {
-  const { language, setLanguage } = useLanguage();
+  const { language } = useLanguage();
   const [messages, setMessages] = useState<StoredChatMessage[]>([]);
   const [providerConfigured, setProviderConfigured] = useState(false);
   const [input, setInput] = useState("");
@@ -134,18 +133,6 @@ export default function AssistantPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-            className="field-input !min-h-[32px] !py-1 !text-xs !w-auto"
-            aria-label="Response language"
-          >
-            {(["en", "hi", "gu"] as SupportedLanguage[]).map((code) => (
-              <option key={code} value={code}>
-                {LANGUAGE_LABELS[code]}
-              </option>
-            ))}
-          </select>
           <span className="text-[11px] font-medium px-2.5 py-1 rounded-[4px] bg-[var(--color-subtle)] text-[var(--color-text-secondary)]">
             {providerConfigured ? "Live AI (RAG grounded)" : "Local educational mode"}
           </span>

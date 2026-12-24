@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import {
-  calculateFutureCost,
-  calculateRetirementCorpus,
-  estimateIllustrativeTermRange,
-} from "@/lib/calculations";
+import { calculateFutureCost, calculateRetirementCorpus } from "@/lib/calculations";
 import { formatINR, formatIndianNumber, parseINRInput } from "@/lib/format";
 
 function InrInput({
@@ -45,13 +41,14 @@ function InrInput({
 }
 
 export default function CalculatorsPage() {
-  const [eduCost, setEduCost] = useState(1500000);
-  const [eduInf, setEduInf] = useState(8);
-  const [eduYears, setEduYears] = useState(12);
+  // Empty by default (no invented personal values)
+  const [eduCost, setEduCost] = useState(0);
+  const [eduInf, setEduInf] = useState(6);
+  const [eduYears, setEduYears] = useState(10);
   const eduFuture = calculateFutureCost(eduCost, eduInf, eduYears);
 
-  const [retExpense, setRetExpense] = useState(50000);
-  const [yearsToRet, setYearsToRet] = useState(25);
+  const [retExpense, setRetExpense] = useState(0);
+  const [yearsToRet, setYearsToRet] = useState(20);
   const [retYears, setRetYears] = useState(25);
   const [retInf, setRetInf] = useState(6);
   const [retReturn, setRetReturn] = useState(8);
@@ -63,18 +60,18 @@ export default function CalculatorsPage() {
     postRetirementReturnPct: retReturn,
   });
 
-  const [age, setAge] = useState(32);
-  const [cover, setCover] = useState(10000000);
-  const [term, setTerm] = useState(25);
-  const [smoker, setSmoker] = useState(false);
-  const range = estimateIllustrativeTermRange({ age, sumAssured: cover, termYears: term, smoker });
+  // Premium Affordability Check (zero invented insurer rates!)
+  const [annualIncome, setAnnualIncome] = useState(0);
+  const [quotedAnnualPremium, setQuotedAnnualPremium] = useState(0);
+  const shareOfIncomePct =
+    annualIncome > 0 ? Number(((quotedAnnualPremium / annualIncome) * 100).toFixed(2)) : 0;
 
   return (
     <div className="space-y-6">
       <header className="pb-4 border-b border-[var(--color-border)] space-y-1">
         <h1 className="text-2xl font-extrabold text-[var(--color-navy)]">Life Planning Calculators</h1>
         <p className="text-sm text-[var(--color-text-secondary)]">
-          Educational planning calculators sharing the same math engine. All figures use Indian digit grouping and illustrative assumptions, never insurer quotes.
+          Enter your own figures to compute inflation-adjusted milestones, retirement corpus, and premium affordability. No invented rates or quotes are used.
         </p>
       </header>
 
@@ -82,16 +79,18 @@ export default function CalculatorsPage() {
         <section className="surface-panel p-5 bg-white space-y-4">
           <div>
             <h2 className="text-base font-bold text-[var(--color-navy)]">Education & Inflation Cost</h2>
-            <p className="text-xs text-[var(--color-text-muted)]">Compounded future cost of a milestone.</p>
+            <p className="text-xs text-[var(--color-text-muted)]">Compounded future cost of a goal.</p>
           </div>
           <div className="space-y-3 text-xs">
             <InrInput id="calc-edu-cost" label="Cost in today's rupees" value={eduCost} onChange={setEduCost} />
-            <label className="block space-y-1"><span>Inflation rate (% p.a.)</span><input type="number" step={0.5} min={0} max={20} value={eduInf} onChange={(e) => setEduInf(Number(e.target.value))} className="field-input tabular-nums" /></label>
+            <label className="block space-y-1"><span>Default assumption: inflation (% p.a.)</span><input type="number" step={0.5} min={0} max={20} value={eduInf} onChange={(e) => setEduInf(Number(e.target.value))} className="field-input tabular-nums" /></label>
             <label className="block space-y-1"><span>Years until goal</span><input type="number" min={0} max={40} value={eduYears} onChange={(e) => setEduYears(Number(e.target.value))} className="field-input tabular-nums" /></label>
           </div>
           <div className="pt-3 border-t border-[var(--color-border)] space-y-1">
             <p className="text-[11px] uppercase text-[var(--color-text-muted)] font-semibold">Projected future cost</p>
-            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">{formatINR(eduFuture)}</p>
+            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">
+              {eduCost > 0 ? formatINR(eduFuture) : "Enter a cost"}
+            </p>
             <p className="text-[11px] text-[var(--color-text-muted)]">Formula: Present Cost × (1 + inflation)^years</p>
           </div>
         </section>
@@ -112,40 +111,39 @@ export default function CalculatorsPage() {
           </div>
           <div className="pt-3 border-t border-[var(--color-border)] space-y-1">
             <p className="text-[11px] uppercase text-[var(--color-text-muted)] font-semibold">Indicative corpus needed</p>
-            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">{formatINR(retirement.corpusRequired)}</p>
-            <p className="text-[11px] text-[var(--color-text-muted)] tabular-nums">At retirement: {formatINR(retirement.monthlyExpenseAtRetirement)}/mo (real-rate annuity PV)</p>
+            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)]">
+              {retExpense > 0 ? formatINR(retirement.corpusRequired) : "Enter expense"}
+            </p>
+            {retExpense > 0 && (
+              <p className="text-[11px] text-[var(--color-text-muted)] tabular-nums">At retirement: {formatINR(retirement.monthlyExpenseAtRetirement)}/mo</p>
+            )}
           </div>
         </section>
 
         <section className="surface-panel p-5 bg-white space-y-4">
           <div>
-            <h2 className="text-base font-bold text-[var(--color-navy)]">Illustrative Term Range</h2>
-            <p className="text-xs text-[var(--color-text-muted)]">Broad annual band. Not an insurer quote.</p>
+            <h2 className="text-base font-bold text-[var(--color-navy)]">Premium Affordability Check</h2>
+            <p className="text-xs text-[var(--color-text-muted)]">Compare an insurer&apos;s annual quote against your income.</p>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <label className="block space-y-1"><span>Age (years)</span><input type="number" min={18} max={60} value={age} onChange={(e) => setAge(Number(e.target.value))} className="field-input tabular-nums" /></label>
-            <label className="block space-y-1"><span>Policy term (yrs)</span><input type="number" min={5} max={40} value={term} onChange={(e) => setTerm(Number(e.target.value))} className="field-input tabular-nums" /></label>
-            <div className="col-span-2">
-              <InrInput id="calc-term-cover" label="Sum assured" value={cover} onChange={setCover} />
-            </div>
-            <label className="col-span-2 inline-flex items-center gap-2 pt-1"><input type="checkbox" checked={smoker} onChange={(e) => setSmoker(e.target.checked)} /> Tobacco user (illustrative multiplier 1.55x)</label>
+          <div className="space-y-3 text-xs">
+            <InrInput id="calc-aff-inc" label="Your annual gross income" value={annualIncome} onChange={setAnnualIncome} />
+            <InrInput id="calc-aff-prem" label="Annual premium quote (from insurer)" value={quotedAnnualPremium} onChange={setQuotedAnnualPremium} />
           </div>
           <div className="pt-3 border-t border-[var(--color-border)] space-y-1">
-            <p className="text-[11px] uppercase text-[var(--color-text-muted)] font-semibold">Illustrative annual band</p>
-            <p className="text-xl font-extrabold tabular-nums text-[var(--color-teal)]">
-              {formatINR(range.lowAnnual)} to {formatINR(range.highAnnual)} / yr
+            <p className="text-[11px] uppercase text-[var(--color-text-muted)] font-semibold">Share of annual income</p>
+            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-teal)]">
+              {annualIncome > 0 && quotedAnnualPremium > 0 ? `${shareOfIncomePct}%` : "Enter both values"}
             </p>
-            <p className="text-[11px] text-[var(--color-text-muted)]">Method: flat educational rate per lakh adjusted for age, term, and tobacco use. Not a quote or underwriting decision.</p>
+            <p className="text-[11px] text-[var(--color-text-muted)]">Formula: (Entered Annual Premium / Annual Income) × 100. No insurer rates are estimated or assumed.</p>
           </div>
         </section>
       </div>
 
-      {/* How these connect to your plan */}
       <section className="surface-panel p-5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-sm font-bold text-[var(--color-navy)]">How these calculators connect to your protection plan</h2>
+          <h2 className="text-sm font-bold text-[var(--color-navy)]">How these calculators connect to your plan</h2>
           <p className="text-xs text-[var(--color-text-secondary)]">
-            Use the future education cost directly inside Step 5 (Goals) of the Protection Planner, then test your household runway inside the FutureLife Simulator.
+            Enter your projected education milestone into Step 5 of the Protection Planner, then test your household runway inside the FutureLife Simulator.
           </p>
         </div>
         <Link href="/app/planner" className="btn-primary !text-xs shrink-0">

@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "auth:doctor": "node scripts/auth-doctor.mjs",
+    "audit:static": "node scripts/audit-static.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

@@ -21,6 +21,7 @@ import {
   MessageSquare,
   Search,
   Settings,
+  ShieldCheck,
   User,
   X,
 } from "lucide-react";
@@ -151,6 +152,7 @@ export function AppShell({
     {
       label: "Protect",
       items: [
+        { href: "/app/policies", label: "My Policies", icon: ShieldCheck },
         { href: "/app/decoder", label: t.appDecoder, icon: FileSearch },
         { href: "/app/vault", label: t.appVault, icon: FolderLock },
         { href: "/app/claims", label: "Claims & Help", icon: ClipboardCheck },

@@ -225,14 +225,14 @@ export default function HomePage() {
                 {activeSlide.subline}
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
-                <Link href={activeSlide.ctaHref} className="btn-accent !px-5">
-                  {activeSlide.ctaLabel} <ArrowRight className="w-4 h-4" />
+                <Link href="/login?next=/app/planner" className="btn-accent !px-5">
+                  Start the planner <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/simulator"
+                  href="/how-it-works"
                   className="inline-flex items-center justify-center gap-2 h-[38px] rounded-[6px] bg-white/15 hover:bg-white/25 border border-white/40 text-white font-semibold text-sm px-4 transition-colors"
                 >
-                  Try simulator preview
+                  See how it works
                 </Link>
               </div>
               <div className="pt-2 flex items-center gap-3">

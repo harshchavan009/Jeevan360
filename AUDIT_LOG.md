@@ -229,3 +229,13 @@ Executed directly against the running production server at `http://localhost:300
   - `POST /api/assistant` → `200` (`sources=3`, `providerConfigured=True`, `mode=local_rag_fallback` — upstream Gemini endpoint rejected the supplied `AQ.Ab8...` token format, so the grounded fallback responded cleanly without crashing)
   - `POST /api/feedback` → `200`
 - **Still unverified in this environment:** Automated Chrome screenshots (`/docs/screenshots`), measured Lighthouse scores (macOS `EPERM` on Chrome `DevToolsActivePort`), live Gemini generation with a valid Google AI Studio `AIza...` key, and native-speaker review of Hindi/Gujarati translations.
+
+
+---
+
+## Phase 5: Auth Doctor, Static Audit, My Policies, .ics, SEO & Public Glossary (2026-12-24)
+- Added `scripts/auth-doctor.mjs` (`npm run auth:doctor`) and `scripts/audit-static.mjs` (`npm run audit:static` → `docs/STATIC_DATA_REPORT.md`).
+- Changed login errors to generic `"Incorrect email or password."` with server-side reason logging only.
+- Fixed Planner zero-state, replaced invented term rate estimator with **Premium Affordability Check**, removed duplicate Decoder upload button and Assistant language selector, fixed article citation to IRDAI handbook, updated homepage hero buttons (`"Start the planner"` + `"See how it works"`).
+- Added **`/app/policies`** (My Policies Tracker + `/api/policies` + **`.ics` calendar export** `/api/policies/[id]/ics`), **`/api/health`**, **`/glossary`** (public searchable EN/HI/GU), **`/sitemap.xml`**, **`/robots.txt`**, **`docs/credits.md`**, and **`docs/READINESS_REPORT.md`**.
+- Verification: `typecheck` PASS (`0` errors), `npm test` PASS (`22/22`), `npm run build` PASS (`83/83` routes), Git secret scan CLEAN, live Phase 5 suite `8/8` PASS.

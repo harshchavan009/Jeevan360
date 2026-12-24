@@ -193,14 +193,24 @@ export default function PlannerPage() {
     }
   };
 
-  const gross = Math.max(1, breakdown.grossRequirement);
-  const liabPct = Math.round((breakdown.liabilitiesTotal / gross) * 100);
-  const expPct = Math.round((breakdown.futureExpensesPV / gross) * 100);
-  const goalsPct = Math.max(0, 100 - liabPct - expPct);
+  const hasAnyFinancialInput =
+    inputs.annualIncome > 0 ||
+    inputs.monthlyHouseholdExpense > 0 ||
+    inputs.homeLoan > 0 ||
+    inputs.otherLiabilities > 0 ||
+    inputs.childrenEducationGoal > 0 ||
+    inputs.otherGoals > 0 ||
+    inputs.existingTermCover > 0;
+  const gross = breakdown.grossRequirement;
+  const liabPct = gross > 0 ? Math.round((breakdown.liabilitiesTotal / gross) * 100) : 0;
+  const expPct = gross > 0 ? Math.round((breakdown.futureExpensesPV / gross) * 100) : 0;
+  const goalsPct = gross > 0 ? Math.max(0, 100 - liabPct - expPct) : 0;
   const coveredPct =
-    breakdown.netRequirement <= 0
-      ? 100
-      : Math.min(100, Math.round((breakdown.existingCoverTotal / breakdown.netRequirement) * 100));
+    !hasAnyFinancialInput
+      ? 0
+      : breakdown.netRequirement <= 0
+        ? 100
+        : Math.min(100, Math.round((breakdown.existingCoverTotal / breakdown.netRequirement) * 100));
 
   return (
     <div className="space-y-6">
@@ -515,12 +525,21 @@ export default function PlannerPage() {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Live estimated gap
             </p>
-            <p className="text-3xl font-extrabold tabular-nums text-[var(--color-navy)]">
-              {formatINR(breakdown.protectionGap)}
-            </p>
-            <p className="text-xs text-[var(--color-text-secondary)]">
-              Net need: <span className="tabular-nums font-semibold">{formatINRCompact(breakdown.netRequirement)}</span> · Existing cover: <span className="tabular-nums font-semibold text-[var(--color-forest)]">{coveredPct}%</span>
-            </p>
+            {hasAnyFinancialInput ? (
+              <>
+                <p className="text-3xl font-extrabold tabular-nums text-[var(--color-navy)]">
+                  {formatINR(breakdown.protectionGap)}
+                </p>
+                <p className="text-xs text-[var(--color-text-secondary)]">
+                  Net need: <span className="tabular-nums font-semibold">{formatINRCompact(breakdown.netRequirement)}</span> · Existing cover: <span className="tabular-nums font-semibold text-[var(--color-forest)]">{coveredPct}%</span>
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-lg font-bold text-[var(--color-navy)]">Enter your details to see an estimate</p>
+                <p className="text-xs text-[var(--color-text-muted)]">Fill any income, expense, or loan field to begin.</p>
+              </>
+            )}
           </div>
 
           {/* Stacked Requirement Breakdown Bar */}
@@ -537,7 +556,7 @@ export default function PlannerPage() {
             </div>
           </div>
 
-          {breakdown.warnings.length > 0 && (
+          {hasAnyFinancialInput && breakdown.warnings.length > 0 && (
             <ul className="space-y-1.5 text-xs text-[var(--color-navy)] bg-[var(--color-amber-soft)] border border-[var(--color-amber)]/40 rounded-[6px] p-3">
               {breakdown.warnings.map((w) => (
                 <li key={w} className="flex items-start gap-1.5">

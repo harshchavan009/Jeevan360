@@ -203,8 +203,24 @@ export interface StoredPasswordReset {
   expiresAt: string;
 }
 
+export interface StoredPolicy {
+  id: string;
+  userId: string;
+  insurerName: string;
+  policyType: "term" | "endowment" | "ulip" | "whole_life" | "group_term" | "other";
+  policyNumberLast4: string;
+  sumAssured: number;
+  annualPremium: number;
+  frequency: "yearly" | "half_yearly" | "quarterly" | "monthly";
+  nextDueDate: string | null;
+  termYears: number;
+  status: "active" | "lapsed" | "matured";
+  createdAt: string;
+}
+
 export interface LocalDbSchema {
   users: StoredUser[];
+  policies: StoredPolicy[];
   assessments: StoredAssessment[];
   plannerDrafts: StoredPlannerDraft[];
   simulations: StoredSimulation[];
@@ -237,6 +253,7 @@ const DB_PATH = path.join(DATA_DIR, "jeevan360-db.json");
 function emptyDb(): LocalDbSchema {
   return {
     users: [],
+    policies: [],
     assessments: [],
     plannerDrafts: [],
     simulations: [],

@@ -39,8 +39,8 @@ export const ARTICLES: Article[] = [
     category: "Planning",
     readingTimeMinutes: 4,
     publishedDate: "2026-10-12",
-    sourceLabel: "JEEVAN360 Methodology",
-    sourceUrl: "/how-it-works",
+    sourceLabel: "IRDAI Policyholder Education Handbook",
+    sourceUrl: "https://policyholder.gov.in/",
     keyTakeaways: [
       "Add liabilities, present value of future expenses, and major milestones.",
       "Subtract existing liquid savings and investments earmarked for the family.",

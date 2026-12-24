@@ -50,16 +50,18 @@ export async function POST(request: Request) {
 
   if (!user) {
     checkRateLimit(rlKey, 5, 10 * 60_000);
+    console.info("[auth:login] rejected: unknown_email");
     return NextResponse.json(
-      { error: "No account found for this email." },
+      { error: "Incorrect email or password." },
       { status: 401 }
     );
   }
 
   if (!verifyPassword(parsed.data.password, user.passwordHash)) {
     checkRateLimit(rlKey, 5, 10 * 60_000);
+    console.info("[auth:login] rejected: bad_password");
     return NextResponse.json(
-      { error: "Incorrect password. Please try again." },
+      { error: "Incorrect email or password." },
       { status: 401 }
     );
   }

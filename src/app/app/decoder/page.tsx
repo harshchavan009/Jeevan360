@@ -156,11 +156,13 @@ export default function DecoderPage() {
           </p>
         </div>
 
-        <label className="btn-primary cursor-pointer shrink-0">
-          <Upload className="w-4 h-4" />
-          {uploading ? "Decoding..." : "Upload policy PDF"}
-          <input type="file" accept=".pdf,application/pdf" onChange={handleUpload} className="sr-only" disabled={uploading} />
-        </label>
+        {records.length > 0 && (
+          <label className="btn-primary cursor-pointer shrink-0">
+            <Upload className="w-4 h-4" />
+            {uploading ? "Decoding..." : "Upload policy PDF"}
+            <input type="file" accept=".pdf,application/pdf" onChange={handleUpload} className="sr-only" disabled={uploading} />
+          </label>
+        )}
       </header>
 
       {/* Processing stages */}
