@@ -1,79 +1,13 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { answerWithLocalRag, type SupportedLanguage } from "@/lib/knowledge-base";
+import { answerWithLocalRag } from "@/lib/knowledge-base";
+import { getLlmConfig } from "@/lib/llm/config";
+import { generateGroundedAnswer } from "@/lib/llm/provider";
 import { retrieveTopChunks } from "@/lib/rag";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logActivity, readDb, writeDb } from "@/lib/server-store";
 import { assistantRequestSchema } from "@/lib/validation";
-
-function getGeminiConfig() {
-  const apiKey = process.env.GEMINI_API_KEY?.trim() || "";
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.0-flash";
-  return { apiKey, model };
-}
-
-async function tryGeminiAnswer(params: {
-  question: string;
-  language: SupportedLanguage;
-  history: { role: string; content: string }[];
-  contextChunks: { title: string; text: string }[];
-}): Promise<string | null> {
-  const { apiKey, model } = getGeminiConfig();
-  if (!apiKey) return null;
-
-  const langName =
-    params.language === "hi"
-      ? "Hindi in Devanagari script"
-      : params.language === "gu"
-        ? "Gujarati in Gujarati script"
-        : "plain English";
-
-  const contextBlock = params.contextChunks
-    .map((c, i) => `[Source ${i + 1}: ${c.title}]\n${c.text.slice(0, 700)}`)
-    .join("\n\n");
-
-  const systemInstruction = [
-    "You are Bhasha Assistant inside JEEVAN360, an independent educational life insurance planning helper for India.",
-    `Respond strictly in ${langName}.`,
-    "Use ONLY the grounded reference excerpts below when answering facts. If the excerpts do not support an answer, state plainly that you cannot verify it.",
-    "Never invent specific insurer premiums, product names, claim settlement ratios, or brochures.",
-    "Never give personalised or regulated financial advice. Remind users to verify against official policy contracts and IRDAI-licensed advisors.",
-    "Focus only on individual life insurance. Do not use em dashes.",
-    contextBlock ? `\nGrounded references:\n${contextBlock}` : "",
-  ].join(" ");
-
-  const contents = [
-    ...params.history.slice(-6).map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
-    })),
-    { role: "user", parts: [{ text: params.question }] },
-  ];
-
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents,
-          generationConfig: { temperature: 0.25, maxOutputTokens: 500 },
-        }),
-      }
-    );
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    return text || null;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET() {
   const user = await getSessionUser();
@@ -86,7 +20,7 @@ export async function GET() {
 
   return NextResponse.json({
     messages,
-    providerConfigured: Boolean(getGeminiConfig().apiKey),
+    providerConfigured: getLlmConfig().configured,
   });
 }
 
@@ -133,7 +67,6 @@ export async function POST(request: Request) {
     createdAt: new Date().toISOString(),
   };
 
-  // Strict local guardrail first (never invent SBI Life premiums or give regulated advice)
   const ragFallback = answerWithLocalRag(parsed.data.question, parsed.data.language);
   const retrievedChunks = retrieveTopChunks(parsed.data.question, parsed.data.language, 4);
 
@@ -144,16 +77,16 @@ export async function POST(request: Request) {
       ? retrievedChunks.slice(0, 3).map((c) => ({ title: c.title, url: c.url }))
       : ragFallback.sources;
 
-  if (!ragFallback.refused && getGeminiConfig().apiKey) {
-    const llmReply = await tryGeminiAnswer({
+  if (!ragFallback.refused) {
+    const llmResult = await generateGroundedAnswer({
       question: parsed.data.question,
       language: parsed.data.language,
       history: priorHistory,
       contextChunks: retrievedChunks,
     });
-    if (llmReply) {
-      assistantText = llmReply;
-      mode = "live_ai_gemini";
+    if (llmResult.text) {
+      assistantText = llmResult.text;
+      mode = llmResult.mode;
     }
   }
 
@@ -174,14 +107,14 @@ export async function POST(request: Request) {
     db,
     user.id,
     "Bhasha Assistant query",
-    `Asked in ${parsed.data.language.toUpperCase()} (${mode === "live_ai_gemini" ? "Live AI" : "Local educational mode"}).`
+    `Asked in ${parsed.data.language.toUpperCase()} (${mode === "local_rag_fallback" ? "Local educational mode" : "Live AI"}).`
   );
   writeDb(db);
 
   return NextResponse.json({
     userMessage,
     assistantMessage,
-    providerConfigured: Boolean(getGeminiConfig().apiKey),
+    providerConfigured: getLlmConfig().configured,
   });
 }
 
