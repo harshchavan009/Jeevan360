@@ -86,20 +86,14 @@ const FAQS = [
 export default function HomePage() {
   const { t } = useLanguage();
   const [slideIdx, setSlideIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [openFaq, setOpenFaq] = useState<number>(0);
 
   useEffect(() => {
-    if (paused) return;
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
     const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
+    }, 4000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, []);
 
   const activeSlide = HERO_SLIDES[slideIdx] ?? HERO_SLIDES[0]!;
 
@@ -195,8 +189,6 @@ export default function HomePage() {
         <section
           className="relative w-full h-[460px] sm:h-[520px] overflow-hidden bg-[#10243A]"
           aria-label="Featured highlights"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
         >
           {HERO_SLIDES.map((slide, idx) => (
             <div
