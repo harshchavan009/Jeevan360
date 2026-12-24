@@ -27,7 +27,7 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react";
-import { daysUntil, formatINR, formatINRCompact, formatShortDate } from "@/lib/format";
+import { daysUntil, formatINR, formatINRCompact, formatShortDate, toTitleCaseName } from "@/lib/format";
 import type { StoredActivityEvent, StoredAssessment, StoredVaultDocument } from "@/lib/server-store";
 
 interface DashboardPayload {
@@ -158,6 +158,13 @@ export default function DashboardPage() {
     },
   ];
   const doneCount = nextSteps.filter((s) => s.done).length;
+  const userName = toTitleCaseName(data?.user.fullName ?? "Planner");
+  const protectionScore =
+    ((data?.summary.assessmentCount ?? 0) > 0 ? 25 : 0) +
+    (latest ? Math.round((coveredPct / 100) * 35) : 0) +
+    ((data?.summary.nomineeCount ?? 0) > 0 ? 15 : 0) +
+    ((data?.summary.vaultCount ?? 0) > 0 ? 15 : 0) +
+    ((data?.upcomingRenewals.length ?? 0) > 0 ? 10 : 0);
 
   return (
     <div className="space-y-6">
@@ -166,7 +173,7 @@ export default function DashboardPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-2xl font-extrabold text-[var(--color-navy)]">
-              Protection Overview
+              Welcome, {userName}
             </h1>
             {data?.summary.hasDemoRecords && (
               <span
@@ -218,19 +225,19 @@ export default function DashboardPage() {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Annual Income
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1" title={latest ? formatINR(latest.inputs.annualIncome) : ""}>
-              {latest ? formatINRCompact(latest.inputs.annualIncome) : "N/A"}
+            <p className="text-xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1" title={latest ? formatINR(latest.inputs.annualIncome) : ""}>
+              {latest ? formatINRCompact(latest.inputs.annualIncome) : "Not set"}
             </p>
             <p className="text-xs text-[var(--color-text-secondary)] mt-0.5 tabular-nums">
-              {latest ? `${latest.inputs.dependents} dependent(s)` : "Run planner to set"}
+              {latest ? `${latest.inputs.dependents} dependent(s)` : "Start planner"}
             </p>
           </div>
           <div className="p-5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Required Cover (Net)
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1" title={latest ? formatINR(latest.breakdown.netRequirement) : ""}>
-              {latest ? formatINRCompact(latest.breakdown.netRequirement) : "N/A"}
+            <p className="text-xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1" title={latest ? formatINR(latest.breakdown.netRequirement) : ""}>
+              {latest ? formatINRCompact(latest.breakdown.netRequirement) : "Pending"}
             </p>
             <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
               {latest ? `Over ${latest.inputs.yearsOfSupport} yrs support` : "After subtracting savings"}
@@ -240,8 +247,8 @@ export default function DashboardPage() {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
               Existing Cover
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-forest)] mt-1" title={latest ? formatINR(latest.breakdown.existingCoverTotal) : ""}>
-              {latest ? formatINRCompact(latest.breakdown.existingCoverTotal) : "N/A"}
+            <p className="text-xl font-extrabold tabular-nums text-[var(--color-forest)] mt-1" title={latest ? formatINR(latest.breakdown.existingCoverTotal) : ""}>
+              {latest ? formatINRCompact(latest.breakdown.existingCoverTotal) : "Not assessed"}
             </p>
             <p className="text-xs text-[var(--color-text-secondary)] mt-0.5 tabular-nums">
               {latest ? `${coveredPct}% of net need` : "Personal + employer"}
@@ -249,17 +256,13 @@ export default function DashboardPage() {
           </div>
           <div className="p-5 bg-[var(--color-canvas)]/50">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
-              Estimated Gap
+              Protection Score
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1" title={latest ? formatINR(latest.breakdown.protectionGap) : ""}>
-              {latest ? formatINRCompact(latest.breakdown.protectionGap) : "N/A"}
+            <p className="text-xl font-extrabold tabular-nums text-[var(--color-navy)] mt-1">
+              {protectionScore} / 100
             </p>
-            <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
-              {latest
-                ? latest.breakdown.protectionGap === 0
-                  ? "Fully covered on inputs"
-                  : "Educational estimate"
-                : "No assessment yet"}
+            <p className="text-xs text-[var(--color-text-secondary)] mt-0.5" title="25 assessment + 35 cover ratio + 15 nominee + 15 vault + 10 renewal">
+              {latest ? `Gap: ${formatINRCompact(latest.breakdown.protectionGap)}` : "Calculated from your records"}
             </p>
           </div>
         </div>

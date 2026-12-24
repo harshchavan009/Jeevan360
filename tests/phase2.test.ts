@@ -51,7 +51,9 @@ describe("Phase 2 simulator presets & reconciliation", () => {
   it("formats runway in years and months cleanly", () => {
     expect(formatRunwayYearsMonths(20, true, 20)).toBe("20+ years");
     expect(formatRunwayYearsMonths(0, false, 20)).toBe("0 months");
-    expect(formatRunwayYearsMonths(4.5, false, 20)).toBe("4 yrs 6 mos");
+    expect(formatRunwayYearsMonths(4.5, false, 20)).toBe("4 years 6 months");
+    expect(formatRunwayYearsMonths(1.083, false, 20)).toBe("1 year 1 month");
+    expect(formatRunwayYearsMonths(2, false, 20)).toBe("2 years");
   });
 });
 

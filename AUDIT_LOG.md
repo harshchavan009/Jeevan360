@@ -168,3 +168,38 @@ Executed directly against the running production server at `http://localhost:300
 - `npm run build`: **PASS** (`68/68` routes compiled cleanly)
 - Phase 2 live API & isolation suite: **`16/16` PASS** (401 auth checks, two-user `/api/family` isolation, real notifications, global search, simulations, JSON export, callback lead persistence, cascading account deletion)
 - Unverified in this environment: Live Chrome screenshots in `/docs/screenshots` and Lighthouse scores remain **unverified** due to the macOS `EPERM` block on Chrome's `DevToolsActivePort`.
+
+
+---
+
+## Phase 3: Authentication Fix, Bug Cleanup, and Competition Upgrades (2026-12-24)
+
+### 1. Root Cause & Authentication Upgrade
+- Earlier Safari sign-in failures stemmed from sending `Strict-Transport-Security` on plain `http://localhost:3000`, using `router.push()` before the `HttpOnly` cookie committed, and IP-only rate limiting that counted successful logins.
+- Upgraded `src/lib/auth.ts`, `src/lib/rate-limit.ts`, `src/lib/server-store.ts`, `src/app/api/auth/{login,register,forgot-password,sessions}/route.ts`, `src/app/login/page.tsx`, and `src/app/register/page.tsx`:
+  - DB-backed persistent sessions (`sessions[]` in `.data/jeevan360-db.json`) with revocation on logout and `"Sign out other sessions"` in Settings.
+  - Failed-attempts-only rate limiting keyed by `IP + email`, reset immediately on successful login, returning `"Too many failed attempts. Try again in N minutes."`.
+  - Specific safe error messages (`"No account found for this email."`, `"Incorrect password. Please try again."`).
+  - Email normalised (`trim().toLowerCase()`) everywhere; names displayed in title case (`toTitleCaseName()`).
+  - Show/hide password toggle and `"Remember me"` (`30 days` vs `24 hours`).
+  - Working end-to-end local dev password reset flow (`POST`/`PUT /api/auth/forgot-password`).
+
+### 2. UI, Life-Insurance Scope & Product Upgrades
+- **Global & CSS:** Fixed tight heading letter-spacing (`letter-spacing: normal` in `src/app/globals.css`).
+- **Dashboard (`/app`):** Replaced `N/A` tiles with guided states, capitalized user greeting, and added transparent **Protection Score (0 to 100)** computed from real records (`25` assessment + `35` cover ratio + `15` nominee + `15` vault + `10` renewal).
+- **Planner (`/app/planner`):** Draft resume banner appears **only** when a real non-empty draft exists (with timestamp + `"Start over"`), autosaves only after real input, and includes a live **"What changes your gap"** panel (`+₹50 L` cover, clear home loan, `-5` support years).
+- **Simulator (`/app/simulator`):** Reads latest saved assessment **or** active planner draft (`"Based on your planner draft from <date>"`), fixed grammar/pluralisation (`"1 year 1 month"`, `"2 years"`, `"20+ years"`), removed unused setter lint warning.
+- **Calculators (`/app/calculators`):** Live Indian digit grouping (`₹15,00,000`), formulas & assumptions under every result, and `"How these calculators connect to your plan"` link.
+- **Claims & Help (`/app/claims`):** Removed general-insurance health item; life-insurance-only checklist linked to Vault, styled selects, 10-digit Indian mobile validation, **10-question FAQ accordion**, and **Support Ticket form** (`/api/support`).
+- **Vault (`/app/vault`):** Clear button on search input, distinct empty states (`"Your vault is empty"` vs `"No vault documents match your filter"`).
+- **Policy Decoder (`/app/decoder`):** Drag/upload dropzone directly inside empty state, downloadable fictional specimen PDF (`/api/decoder/sample`), and one-click **`Try with sample policy`** button.
+- **Settings (`/app/settings`):** Rebuilt as a **two-column layout** (`Profile`, `Preferences`, `Security & Sessions`, `Privacy & Data`, `Danger Zone`), read-only email, active sessions list + revoke others, stored consent preferences, JSON export, typed `DELETE` confirmation.
+- **Bhasha Assistant (`/app/assistant`):** In-chat language selector synced with global language.
+- **Public Homepage (`/`) & About (`/about`):** Single clean header bar (no double header, no Sign out next to Open workspace), left-aligned hero with WCAG AA dark overlay scrim, non-overlapping 5-icon milestone row, and dedicated `/about` page with cited Swiss Re source, pilot metrics, and roadmap.
+
+### 3. Verification Evidence (Phase 3)
+- `npm run typecheck`: **PASS** (`0` errors)
+- `npm test`: **PASS** (`3` files, **`22/22` tests passed** — including `"1 year 1 month"` and `"2 years"` grammar checks)
+- `npm run build`: **PASS** (`72/72` routes compiled cleanly)
+- Live Phase 3 Auth Persistence & Feature Suite: **`18/18` PASS** (register + title case, logout revokes session `401`, 3x login with mixed case/spaces, unknown email & wrong password errors, reset failed bucket, multiple sessions tracked & revoked, dev password reset flow, `%PDF-` sample policy endpoint, `/about` `200`, support ticket `201`, cascading account delete `200`).
+- **Unverified in this environment:** Automated Chrome browser screenshots (`/docs/screenshots`) and measured Lighthouse scores remain unverified due to macOS `EPERM` on Chrome's `DevToolsActivePort`.

@@ -35,6 +35,7 @@ export function PublicFooter() {
               {t.footerResources}
             </h3>
             <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">
+              <li><Link href="/about" className="hover:text-[var(--color-navy)]">About & Impact</Link></li>
               <li><Link href="/how-it-works" className="hover:text-[var(--color-navy)]">{t.navHowItWorks}</Link></li>
               <li><Link href="/learn" className="hover:text-[var(--color-navy)]">{t.navLearn}</Link></li>
               <li><Link href="/contact" className="hover:text-[var(--color-navy)]">{t.navContact}</Link></li>

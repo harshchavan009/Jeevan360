@@ -296,9 +296,13 @@ export function formatRunwayYearsMonths(runwayYears: number, sustainedFullHorizo
   if (runwayYears <= 0) return "0 months";
   const wholeYears = Math.floor(runwayYears);
   const months = Math.round((runwayYears - wholeYears) * 12);
-  if (months === 12) return `${wholeYears + 1} yrs 0 mos`;
-  if (wholeYears === 0) return `${months} mos`;
-  return `${wholeYears} yrs ${months} mos`;
+  const y = months === 12 ? wholeYears + 1 : wholeYears;
+  const m = months === 12 ? 0 : months;
+  const yLabel = y === 1 ? "year" : "years";
+  const mLabel = m === 1 ? "month" : "months";
+  if (y === 0) return `${m} ${mLabel}`;
+  if (m === 0) return `${y} ${yLabel}`;
+  return `${y} ${yLabel} ${m} ${mLabel}`;
 }
 
 export type ScenarioPresetId =

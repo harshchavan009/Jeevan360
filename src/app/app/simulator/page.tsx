@@ -37,20 +37,25 @@ export default function SimulatorPage() {
   const [inflationPct, setInflationPct] = useState(6);
   const [returnPct, setReturnPct] = useState(7.5);
   const [horizonYears, setHorizonYears] = useState(20);
-  const [otherAnnualSupport, setOtherAnnualSupport] = useState(120000);
+  const [otherAnnualSupport] = useState(120000);
+  const [sourceLabel, setSourceLabel] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   const loadContext = useCallback(async () => {
-    const [assRes, simRes] = await Promise.all([
+    const [assRes, simRes, draftRes] = await Promise.all([
       fetch("/api/assessments", { cache: "no-store" }),
       fetch("/api/simulations", { cache: "no-store" }),
+      fetch("/api/planner-draft", { cache: "no-store" }),
     ]);
+    let loadedFromAssessment = false;
     if (assRes.ok) {
       const { assessments } = (await assRes.json()) as { assessments: StoredAssessment[] };
       const latest = assessments[0] ?? null;
       setSourceAssessment(latest);
       if (latest) {
+        loadedFromAssessment = true;
+        setSourceLabel(`Based on your assessment of ${formatShortDate(latest.createdAt)} (${latest.label})`);
         setScenarioACover(latest.breakdown.existingCoverTotal);
         setAdditionalCoverB(Math.max(2000000, latest.breakdown.protectionGap));
         setSavings(latest.breakdown.resourcesTotal);
@@ -59,6 +64,21 @@ export default function SimulatorPage() {
         setInflationPct(latest.inputs.inflationRatePct);
         setReturnPct(latest.inputs.discountRatePct);
         setHorizonYears(Math.max(5, latest.inputs.yearsOfSupport || 20));
+      }
+    }
+    if (!loadedFromAssessment && draftRes.ok) {
+      const { draft } = (await draftRes.json()) as {
+        draft: { updatedAt: string; inputs: StoredAssessment["inputs"] } | null;
+      };
+      if (draft && (draft.inputs.monthlyHouseholdExpense > 0 || draft.inputs.homeLoan > 0 || draft.inputs.existingTermCover > 0)) {
+        setSourceLabel(`Based on your planner draft from ${formatShortDate(draft.updatedAt)}`);
+        setScenarioACover(draft.inputs.existingTermCover + draft.inputs.employerCover);
+        setSavings(draft.inputs.liquidSavings + draft.inputs.longTermInvestments);
+        setLiabilities(draft.inputs.homeLoan + draft.inputs.otherLiabilities);
+        if (draft.inputs.monthlyHouseholdExpense > 0) setMonthlyExpense(draft.inputs.monthlyHouseholdExpense);
+        setInflationPct(draft.inputs.inflationRatePct);
+        setReturnPct(draft.inputs.discountRatePct);
+        if (draft.inputs.yearsOfSupport > 0) setHorizonYears(Math.max(5, draft.inputs.yearsOfSupport));
       }
     }
     if (simRes.ok) {
@@ -162,10 +182,8 @@ export default function SimulatorPage() {
         <div className="space-y-1">
           <h1 className="text-2xl font-extrabold text-[var(--color-navy)]">FutureLife Simulator</h1>
           <p className="text-sm text-[var(--color-text-secondary)]">
-            {sourceAssessment ? (
-              <>
-                Based on your assessment of <strong>{formatShortDate(sourceAssessment.createdAt)}</strong> ({sourceAssessment.label}). Adjust any assumption below to stress-test.
-              </>
+            {sourceLabel ? (
+              <>{sourceLabel}. Adjust any assumption below to stress-test.</>
             ) : (
               <>
                 No saved assessment yet. Using baseline defaults until you{" "}

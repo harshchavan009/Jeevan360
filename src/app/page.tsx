@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   BookOpen,
   Calculator,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   FileSearch,
   FolderLock,
@@ -26,29 +24,6 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { ARTICLES } from "@/lib/articles";
 import { DEMO_PERSONA_INPUTS, calculateProtectionGap } from "@/lib/calculations";
 import { formatINR } from "@/lib/format";
-
-const HERO_SLIDES = [
-  {
-    src: "/images/hero-family.jpg",
-    alt: "Smiling multi-generational Indian family enjoying time outdoors in a riverside garden",
-    eyebrow: "Plan With Clarity, Protect What Matters",
-    headline: "Celebrate family moments with real protection clarity.",
-    subline:
-      "Replace guesswork and 10x income rules with a transparent, editable gap estimate built for first-time Indian buyers.",
-    ctaLabel: "Start protection planner",
-    ctaHref: "/login?next=/app/planner",
-  },
-  {
-    src: "/images/hero-lifestyle.jpg",
-    alt: "Cheerful mature Indian couple relaxing beside a calm green river in soft morning light",
-    eyebrow: "Confidence Across Every Life Stage",
-    headline: "See how long your savings and cover support your home.",
-    subline:
-      "Model household runway across inflation scenarios, decode policy PDFs, and learn in English, Hindi, or Gujarati.",
-    ctaLabel: "Explore FutureLife Simulator",
-    ctaHref: "/simulator",
-  },
-];
 
 const FAQS = [
   {
@@ -85,22 +60,7 @@ const FAQS = [
 
 export default function HomePage() {
   const { t } = useLanguage();
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [openFaq, setOpenFaq] = useState<number>(0);
-
-  useEffect(() => {
-    if (paused) return;
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
-    const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [paused]);
 
   const goalItems = [
     {
@@ -139,7 +99,6 @@ export default function HomePage() {
       color: "text-[#0F2942] border-[#0F2942]/25 bg-[#EEF2F6]",
     },
   ];
-  const activeSlide = HERO_SLIDES[slideIdx] ?? HERO_SLIDES[0]!;
   const sample = calculateProtectionGap(DEMO_PERSONA_INPUTS);
   const coveredPct =
     sample.netRequirement > 0
@@ -191,135 +150,80 @@ export default function HomePage() {
       <PublicHeader />
 
       <main className="flex-1">
-        {/* Full-bleed Photographic Hero Carousel */}
-        <section
-          className="relative w-full h-[460px] sm:h-[520px] lg:h-[560px] overflow-hidden bg-[#0F2942]"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          aria-label="Featured highlights"
-        >
-          {HERO_SLIDES.map((slide, idx) => (
-            <div
-              key={slide.src}
-              className={`absolute inset-0 transition-opacity duration-700 ${
-                idx === slideIdx ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-              }`}
-              aria-hidden={idx !== slideIdx}
-            >
-              <img
-                src={slide.src}
-                alt={slide.alt}
-                className="w-full h-full object-cover object-top sm:object-center"
-              />
-              {/* Bottom gradient scrim keeping faces bright and text crisp */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(15,41,66,0.12) 0%, rgba(15,41,66,0.28) 42%, rgba(15,41,66,0.88) 100%)",
-                }}
-              />
-            </div>
-          ))}
+        {/* Clean Left-Aligned Photographic Hero with Controlled WCAG AA Dark Overlay */}
+        <section className="relative w-full h-[460px] sm:h-[500px] overflow-hidden bg-[#10243A]" aria-label="Introduction">
+          <img
+            src="/images/hero-family.jpg"
+            alt="Smiling multi-generational Indian family enjoying time outdoors in a riverside garden"
+            className="w-full h-full object-cover object-center"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(16,36,58,0.88) 0%, rgba(16,36,58,0.72) 50%, rgba(16,36,58,0.28) 100%)",
+            }}
+          />
 
-          {/* Centered hero copy anchored cleanly in lower half */}
-          <div className="relative z-20 h-full container-page flex flex-col items-center justify-end text-center pb-20 sm:pb-22">
-            <p className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#9FE3DA] mb-2 drop-shadow">
-              {slideIdx === 0 ? t.heroEyebrow : activeSlide.eyebrow}
-            </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white max-w-3xl leading-[1.15] drop-shadow-sm">
-              {slideIdx === 0 ? t.heroTitle : activeSlide.headline}
-            </h1>
-            <p className="text-sm sm:text-base text-white/90 max-w-2xl mt-3 leading-relaxed">
-              {slideIdx === 0 ? t.heroSubtitle : activeSlide.subline}
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href={activeSlide.ctaHref}
-                className="inline-flex items-center gap-2 rounded-[6px] bg-[#087F68] hover:bg-[#066956] text-white font-semibold text-sm px-5 h-10 transition-colors shadow"
-              >
-                {slideIdx === 0 ? t.heroPrimaryCta : activeSlide.ctaLabel} <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/how-it-works"
-                className="inline-flex items-center gap-2 rounded-[6px] bg-white/15 hover:bg-white/25 border border-white/40 text-white font-semibold text-sm px-5 py-2.5 backdrop-blur-sm transition-colors"
-              >
-                {t.heroSecondaryCta}
-              </Link>
-            </div>
-
-            <div className="mt-5 flex items-center gap-2" role="tablist" aria-label="Hero slides">
-              {HERO_SLIDES.map((s, idx) => (
-                <button
-                  key={s.src}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === slideIdx}
-                  aria-label={`Show slide ${idx + 1}`}
-                  onClick={() => setSlideIdx(idx)}
-                  className={`h-2 rounded-[4px] transition-all cursor-pointer ${
-                    idx === slideIdx ? "w-7 bg-white" : "w-2 bg-white/50 hover:bg-white/80"
-                  }`}
-                />
-              ))}
+          <div className="relative z-10 h-full container-page flex flex-col justify-center items-start text-left max-w-none">
+            <div className="max-w-xl space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#9FE3DA]">
+                Life insurance literacy for Indian households
+              </p>
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-white leading-[1.18]">
+                Calculate your family&apos;s protection gap and understand your policy clearly.
+              </h1>
+              <p className="text-sm sm:text-base text-white/90 leading-relaxed">
+                Replace guesswork with transparent math, read policy terms in English, Hindi, or
+                Gujarati, and keep family life insurance records in one private place.
+              </p>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <Link href="/login?next=/app/planner" className="btn-accent !px-5">
+                  Start protection planner <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/simulator"
+                  className="inline-flex items-center justify-center gap-2 h-[38px] rounded-[6px] bg-white/15 hover:bg-white/25 border border-white/40 text-white font-semibold text-sm px-4 transition-colors"
+                >
+                  Try simulator preview
+                </Link>
+              </div>
+              <p className="text-[11px] text-white/75 pt-1">
+                Independent prototype for SBI Life IdeationX 3.0. Not an official SBI Life product.
+              </p>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-            className="hidden sm:inline-flex items-center justify-center absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-[6px] bg-[#0F2942]/50 hover:bg-[#0F2942]/80 text-white border border-white/20 cursor-pointer"
-            aria-label="Previous slide"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-            className="hidden sm:inline-flex items-center justify-center absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-[6px] bg-[#0F2942]/50 hover:bg-[#0F2942]/80 text-white border border-white/20 cursor-pointer"
-            aria-label="Next slide"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
         </section>
 
-        {/* Elevated White Life-Goals Strip */}
-        <section className="relative z-30 container-page -mt-12">
-          <div className="bg-white rounded-[8px] border border-[var(--color-border)] shadow-md px-5 py-7 sm:px-8 sm:py-8">
-            <p className="text-center text-xs font-bold uppercase tracking-widest text-[var(--color-teal)] mb-6">
+        {/* Clean Non-Overlapping Life-Goals Row */}
+        <section className="bg-white border-b border-[var(--color-border)]">
+          <div className="container-page py-10">
+            <p className="text-center text-xs font-bold uppercase tracking-wider text-[var(--color-teal)] mb-7">
               {t.goalStripHeading}
             </p>
-
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className="hidden lg:block absolute left-14 right-14 top-9 border-t-2 border-dashed border-[var(--color-border)] z-0"
-              />
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 relative z-10">
-                {goalItems.map((goal) => {
-                  const Icon = goal.icon;
-                  return (
-                    <Link
-                      key={goal.label}
-                      href={goal.href}
-                      className="group flex flex-col items-center text-center gap-2.5"
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+              {goalItems.map((goal) => {
+                const Icon = goal.icon;
+                return (
+                  <Link
+                    key={goal.label}
+                    href={goal.href}
+                    className="group flex flex-col items-center text-center gap-2"
+                  >
+                    <span
+                      className={`w-14 h-14 rounded-full border-2 flex items-center justify-center transition-colors ${goal.color}`}
                     >
-                      <span
-                        className={`w-[72px] h-[72px] rounded-full border-2 flex items-center justify-center transition-transform group-hover:-translate-y-0.5 bg-white ${goal.color}`}
-                      >
-                        <Icon className="w-7 h-7" strokeWidth={1.8} aria-hidden="true" />
-                      </span>
-                      <span className="text-sm font-bold text-[var(--color-navy)] group-hover:text-[var(--color-teal)] transition-colors leading-tight">
-                        {goal.label}
-                      </span>
-                      <span className="text-[11px] text-[var(--color-text-muted)] leading-snug max-w-[140px]">
-                        {goal.caption}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
+                      <Icon className="w-6 h-6" strokeWidth={1.8} aria-hidden="true" />
+                    </span>
+                    <span className="text-sm font-bold text-[var(--color-navy)] group-hover:text-[var(--color-teal)] transition-colors leading-tight">
+                      {goal.label}
+                    </span>
+                    <span className="text-xs text-[var(--color-text-muted)] leading-snug">
+                      {goal.caption}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>

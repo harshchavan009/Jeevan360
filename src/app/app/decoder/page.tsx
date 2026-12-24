@@ -108,6 +108,42 @@ export default function DecoderPage() {
     }
   };
 
+  const handleTrySamplePolicy = async () => {
+    setError(null);
+    setUploading(true);
+    setStageIdx(0);
+    try {
+      const sampleRes = await fetch("/api/decoder/sample");
+      if (!sampleRes.ok) {
+        setError("Could not load sample policy PDF.");
+        setStageIdx(-1);
+        return;
+      }
+      const blob = await sampleRes.blob();
+      const file = new File([blob], "JEEVAN360_Fictional_Sample_Life_Policy.pdf", {
+        type: "application/pdf",
+      });
+      setStageIdx(2);
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/decoder", { method: "POST", body: fd });
+      const data = (await res.json()) as { error?: string; decodedPolicy?: DecodedRecord };
+      if (!res.ok) {
+        setError(data.error ?? "Failed to decode sample PDF.");
+        setStageIdx(-1);
+        return;
+      }
+      setStageIdx(4);
+      if (data.decodedPolicy) {
+        setRecords((prev) => [data.decodedPolicy!, ...prev]);
+        setSelectedId(data.decodedPolicy.id);
+        setActivePage(1);
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const active = records.find((r) => r.id === selectedId) ?? null;
 
   return (
@@ -153,12 +189,32 @@ export default function DecoderPage() {
       {loading ? (
         <div className="h-64 rounded-[8px] bg-white border border-[var(--color-border)] animate-pulse" />
       ) : records.length === 0 ? (
-        <div className="surface-panel p-10 bg-white text-center space-y-2">
-          <FileSearch className="w-7 h-7 text-[var(--color-text-muted)] mx-auto" />
-          <h2 className="text-base font-bold text-[var(--color-navy)]">No decoded policies yet</h2>
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            Upload a policy schedule PDF above, or load the sample persona from the Dashboard.
-          </p>
+        <div className="surface-panel p-10 bg-white text-center space-y-4 border-2 border-dashed border-[var(--color-border)]">
+          <FileSearch className="w-8 h-8 text-[var(--color-teal)] mx-auto" />
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-[var(--color-navy)]">Upload a life policy PDF to decode</h2>
+            <p className="text-xs text-[var(--color-text-secondary)] max-w-md mx-auto">
+              Accepted format: PDF only (max 5 MB). Files are checked for genuine PDF signatures and stored privately.
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2.5">
+            <label className="btn-primary !text-xs cursor-pointer">
+              <Upload className="w-3.5 h-3.5" /> Choose PDF file
+              <input type="file" accept=".pdf,application/pdf" onChange={handleUpload} className="sr-only" disabled={uploading} />
+            </label>
+            <button type="button" onClick={handleTrySamplePolicy} disabled={uploading} className="btn-accent !text-xs">
+              Try with sample policy
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = "/api/decoder/sample?download=1";
+              }}
+              className="btn-secondary !text-xs"
+            >
+              <Download className="w-3.5 h-3.5" /> Download fictional specimen
+            </button>
+          </div>
         </div>
       ) : (
         <div className="space-y-4">

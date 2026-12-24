@@ -23,6 +23,12 @@ const updateSchema = z.object({
       nomineeReview: z.boolean(),
     })
     .optional(),
+  consentPrefs: z
+    .object({
+      essential: z.literal(true),
+      preferences: z.boolean(),
+    })
+    .optional(),
 });
 
 const passwordSchema = z.object({
@@ -44,6 +50,7 @@ export async function GET() {
   return NextResponse.json({
     user: toPublicUser(full),
     notificationPrefs: full.notificationPrefs ?? DEFAULT_NOTIFICATION_PREFS,
+    consentPrefs: full.consentPrefs ?? { essential: true, preferences: true, updatedAt: full.createdAt },
     onboardingCompleted: Boolean(full.onboardingCompleted),
   });
 }
@@ -71,13 +78,20 @@ export async function PATCH(request: Request) {
   if (parsed.data.fullName) target.fullName = parsed.data.fullName;
   if (parsed.data.preferredLanguage) target.preferredLanguage = parsed.data.preferredLanguage;
   if (parsed.data.notificationPrefs) target.notificationPrefs = parsed.data.notificationPrefs;
+  if (parsed.data.consentPrefs) {
+    target.consentPrefs = {
+      ...parsed.data.consentPrefs,
+      updatedAt: new Date().toISOString(),
+    };
+  }
 
-  logActivity(db, user.id, "Settings updated", "Updated profile or notification preferences.");
+  logActivity(db, user.id, "Settings updated", "Updated profile, privacy, or notification preferences.");
   writeDb(db);
 
   return NextResponse.json({
     user: toPublicUser(target),
     notificationPrefs: target.notificationPrefs ?? DEFAULT_NOTIFICATION_PREFS,
+    consentPrefs: target.consentPrefs,
   });
 }
 
@@ -115,11 +129,9 @@ export async function DELETE() {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
   const db = readDb();
-  // Delete private files first
   db.vaultDocuments.filter((d) => d.userId === user.id).forEach((d) => deletePrivateFile(d.storageKey));
   db.decodedPolicies.filter((d) => d.userId === user.id).forEach((d) => deletePrivateFile(d.storageKey));
 
-  // Cascading deletion across all user-owned tables
   db.users = db.users.filter((u) => u.id !== user.id);
   db.assessments = db.assessments.filter((a) => a.userId !== user.id);
   db.plannerDrafts = db.plannerDrafts.filter((d) => d.userId !== user.id);
@@ -131,6 +143,8 @@ export async function DELETE() {
   db.chatMessages = db.chatMessages.filter((m) => m.userId !== user.id);
   db.notifications = db.notifications.filter((n) => n.userId !== user.id);
   db.activity = db.activity.filter((e) => e.userId !== user.id);
+  db.sessions = db.sessions.filter((s) => s.userId !== user.id);
+  db.supportTickets = db.supportTickets.filter((t) => t.userId !== user.id);
   delete db.bookmarks[user.id];
 
   writeDb(db);

@@ -270,8 +270,17 @@ export default function VaultPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by document name or insurer..."
-                className="field-input !pl-9"
+                className="field-input !pl-9 !pr-14"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-navy)] cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
             </div>
             <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value as "all" | VaultDoc["category"])} className="field-input sm:w-44" aria-label="Filter category">
               <option value="all">All categories</option>
@@ -285,9 +294,23 @@ export default function VaultPage() {
 
           {loading ? (
             <div className="h-40 rounded-[8px] bg-white border border-[var(--color-border)] animate-pulse" />
+          ) : docs.length === 0 ? (
+            <div className="surface-panel p-10 bg-white text-center space-y-3">
+              <FolderLock className="w-7 h-7 text-[var(--color-text-muted)] mx-auto" />
+              <h2 className="text-base font-bold text-[var(--color-navy)]">Your vault is empty</h2>
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Store your life policy schedule, nominee records, and loan statements securely.
+              </p>
+              <button type="button" onClick={() => setShowUpload(true)} className="btn-primary !text-xs">
+                <Plus className="w-3.5 h-3.5" /> Upload first document
+              </button>
+            </div>
           ) : filteredDocs.length === 0 ? (
-            <div className="surface-panel p-8 bg-white text-center text-sm text-[var(--color-text-secondary)]">
-              No vault documents match your filter.
+            <div className="surface-panel p-8 bg-white text-center text-sm text-[var(--color-text-secondary)] space-y-2">
+              <p>No vault documents match your filter.</p>
+              <button type="button" onClick={() => { setSearch(""); setCategoryFilter("all"); }} className="text-xs font-semibold text-[var(--color-teal)] hover:underline cursor-pointer">
+                Clear filters
+              </button>
             </div>
           ) : (
             <div className="surface-panel bg-white overflow-x-auto">

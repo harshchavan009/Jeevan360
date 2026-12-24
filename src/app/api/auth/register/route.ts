@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { setSessionCookie, toPublicUser } from "@/lib/auth";
+import { toTitleCaseName } from "@/lib/format";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { hashPassword, logActivity, readDb, writeDb } from "@/lib/server-store";
 import { registerSchema } from "@/lib/validation";
@@ -30,10 +31,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const emailLower = parsed.data.email.toLowerCase();
+  const emailLower = parsed.data.email.trim().toLowerCase();
   const db = readDb();
 
-  if (db.users.some((u) => u.email === emailLower)) {
+  if (db.users.some((u) => u.email.trim().toLowerCase() === emailLower)) {
     return NextResponse.json(
       { error: "An account with this email already exists. Try signing in." },
       { status: 409 }
@@ -42,18 +43,22 @@ export async function POST(request: Request) {
 
   const newUser = {
     id: crypto.randomUUID(),
-    fullName: parsed.data.fullName,
+    fullName: toTitleCaseName(parsed.data.fullName),
     email: emailLower,
     passwordHash: hashPassword(parsed.data.password),
     preferredLanguage: parsed.data.preferredLanguage,
     isDemoPersona: false,
+    onboardingCompleted: false,
     createdAt: new Date().toISOString(),
   };
 
   db.users.push(newUser);
-  logActivity(db, newUser.id, "Account created", "Joined JEEVAN360 educational workspace.");
+  logActivity(db, newUser.id, "Account created", "Joined JEEVAN360 workspace.");
   writeDb(db);
 
-  await setSessionCookie(newUser);
+  await setSessionCookie(newUser, {
+    rememberMe: true,
+    userAgent: request.headers.get("user-agent") ?? "Browser",
+  });
   return NextResponse.json({ user: toPublicUser(newUser) }, { status: 201 });
 }

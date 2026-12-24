@@ -12,6 +12,12 @@ export interface NotificationPrefs {
   nomineeReview: boolean;
 }
 
+export interface ConsentPrefs {
+  essential: true;
+  preferences: boolean;
+  updatedAt: string;
+}
+
 export interface StoredUser {
   id: string;
   fullName: string;
@@ -21,6 +27,7 @@ export interface StoredUser {
   isDemoPersona: boolean;
   onboardingCompleted?: boolean;
   notificationPrefs?: NotificationPrefs;
+  consentPrefs?: ConsentPrefs;
   createdAt: string;
 }
 
@@ -167,9 +174,31 @@ export interface StoredCallbackLead {
   createdAt: string;
 }
 
+export interface StoredSession {
+  id: string;
+  userId: string;
+  userAgent: string;
+  rememberMe: boolean;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface StoredSupportTicket {
+  id: string;
+  userId: string | null;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: "open";
+  createdAt: string;
+}
+
 export interface StoredPasswordReset {
   id: string;
+  token: string;
   email: string;
+  used: boolean;
   createdAt: string;
   expiresAt: string;
 }
@@ -190,6 +219,8 @@ export interface LocalDbSchema {
   contactMessages: StoredContactMessage[];
   callbackLeads: StoredCallbackLead[];
   passwordResets: StoredPasswordReset[];
+  sessions: StoredSession[];
+  supportTickets: StoredSupportTicket[];
 }
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
@@ -220,6 +251,8 @@ function emptyDb(): LocalDbSchema {
     contactMessages: [],
     callbackLeads: [],
     passwordResets: [],
+    sessions: [],
+    supportTickets: [],
   };
 }
 

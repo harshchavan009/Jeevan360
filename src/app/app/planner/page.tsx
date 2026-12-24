@@ -80,23 +80,32 @@ export default function PlannerPage() {
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [draftStatus, setDraftStatus] = useState<string | null>(null);
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [resumeBanner, setResumeBanner] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loadedRef = useRef(false);
 
-  // Load saved draft if any
+  // Only show resume banner when a real, non-empty draft exists
   useEffect(() => {
     fetch("/api/planner-draft", { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) return;
         const data = (await res.json()) as {
-          draft: { step: number; label: string; notes: string; inputs: ProtectionInputs } | null;
+          draft: { step: number; label: string; notes: string; inputs: ProtectionInputs; updatedAt?: string } | null;
         };
-        if (data.draft) {
-          setInputs(data.draft.inputs);
-          setLabel(data.draft.label || "My Family Protection Review");
-          setNotes(data.draft.notes || "");
-          setStep(Math.min(6, Math.max(1, data.draft.step)) as StepNum);
+        const d = data.draft;
+        const hasValues =
+          d &&
+          (d.inputs.annualIncome > 0 ||
+            d.inputs.monthlyHouseholdExpense > 0 ||
+            d.inputs.homeLoan > 0 ||
+            d.inputs.existingTermCover > 0);
+        if (d && hasValues) {
+          setInputs(d.inputs);
+          setLabel(d.label || "My Family Protection Review");
+          setNotes(d.notes || "");
+          setStep(Math.min(6, Math.max(1, d.step)) as StepNum);
+          setDraftSavedAt(d.updatedAt ? new Date(d.updatedAt).toLocaleString("en-IN") : null);
           setResumeBanner(true);
         }
       })
@@ -105,9 +114,15 @@ export default function PlannerPage() {
       });
   }, []);
 
-  // Debounced autosave draft to database
+  // Only autosave after the user actually enters meaningful data
   useEffect(() => {
     if (!loadedRef.current || savedId) return;
+    const hasValues =
+      inputs.annualIncome > 0 ||
+      inputs.monthlyHouseholdExpense > 0 ||
+      inputs.homeLoan > 0 ||
+      inputs.existingTermCover > 0;
+    if (!hasValues) return;
     const timer = window.setTimeout(() => {
       fetch("/api/planner-draft", {
         method: "PUT",
@@ -210,11 +225,12 @@ export default function PlannerPage() {
       </header>
 
       {resumeBanner && (
-        <div className="rounded-[6px] border border-[var(--color-teal)]/30 bg-[var(--color-teal-soft)] px-4 py-2 text-xs text-[var(--color-navy)] flex items-center justify-between gap-2">
-          <span>Resumed your saved draft from Step {step}.</span>
-          <button type="button" onClick={() => setResumeBanner(false)} className="underline font-semibold cursor-pointer">
-            Dismiss
-          </button>
+        <div className="rounded-[6px] border border-[var(--color-teal)]/30 bg-[var(--color-teal-soft)] px-4 py-2 text-xs text-[var(--color-navy)] flex flex-wrap items-center justify-between gap-2">
+          <span>Resumed your saved draft from Step {step}{draftSavedAt ? ` (${draftSavedAt})` : ""}.</span>
+          <div className="flex gap-3">
+            <button type="button" onClick={handleReset} className="underline font-semibold text-[var(--color-crimson)] cursor-pointer">Start over</button>
+            <button type="button" onClick={() => setResumeBanner(false)} className="underline font-semibold cursor-pointer">Dismiss</button>
+          </div>
         </div>
       )}
 
@@ -436,13 +452,38 @@ export default function PlannerPage() {
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={handleSave} disabled={saving} className="btn-accent">
-                  <Save className="w-4 h-4" /> {saving ? "Saving..." : "Save assessment"}
-                </button>
-                <Link href="/app/simulator" className="btn-secondary">Simulate a scenario</Link>
-                <Link href="/app/assistant" className="btn-secondary">Ask the assistant</Link>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={handleSave} disabled={saving} className="btn-accent">
+                <Save className="w-4 h-4" /> {saving ? "Saving..." : "Save assessment"}
+              </button>
+              <Link href="/app/simulator" className="btn-secondary">Simulate a scenario</Link>
+              <Link href="/app/assistant" className="btn-secondary">Ask the assistant</Link>
+            </div>
+
+            {/* What Changes Your Gap (live what-if sensitivities using shared engine) */}
+            <div className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-canvas)] p-4 space-y-2 text-xs">
+              <p className="font-bold text-[var(--color-navy)] uppercase tracking-wider text-[11px]">What changes your gap</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
+                <div className="bg-white rounded-[6px] border border-[var(--color-border)] p-2.5">
+                  <p className="text-[var(--color-text-muted)]">Add ₹50 L term cover</p>
+                  <p className="font-bold text-[var(--color-forest)] mt-0.5">
+                    {formatINR(calculateProtectionGap({ ...inputs, existingTermCover: inputs.existingTermCover + 5_000_000 }).protectionGap)}
+                  </p>
+                </div>
+                <div className="bg-white rounded-[6px] border border-[var(--color-border)] p-2.5">
+                  <p className="text-[var(--color-text-muted)]">Clear home loan</p>
+                  <p className="font-bold text-[var(--color-forest)] mt-0.5">
+                    {formatINR(calculateProtectionGap({ ...inputs, homeLoan: 0 }).protectionGap)}
+                  </p>
+                </div>
+                <div className="bg-white rounded-[6px] border border-[var(--color-border)] p-2.5">
+                  <p className="text-[var(--color-text-muted)]">Reduce support by 5 yrs</p>
+                  <p className="font-bold text-[var(--color-forest)] mt-0.5">
+                    {formatINR(calculateProtectionGap({ ...inputs, yearsOfSupport: Math.max(0, inputs.yearsOfSupport - 5) }).protectionGap)}
+                  </p>
+                </div>
               </div>
+            </div>
             </div>
           )}
 

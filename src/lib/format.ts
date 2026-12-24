@@ -62,3 +62,16 @@ export function daysUntil(isoDate: string): number | null {
 export function sanitizePlainText(input: string): string {
   return input.replace(/[<>]/g, "").trim();
 }
+
+export function toTitleCaseName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
+
+export function pluralizeUnit(count: number, singular: string, plural?: string): string {
+  return count === 1 ? `${count} ${singular}` : `${count} ${plural ?? `${singular}s`}`;
+}
