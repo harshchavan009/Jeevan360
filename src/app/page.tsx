@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
   Calculator,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   FileSearch,
   FolderLock,
@@ -24,6 +26,29 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { ARTICLES } from "@/lib/articles";
 import { DEMO_PERSONA_INPUTS, calculateProtectionGap } from "@/lib/calculations";
 import { formatINR } from "@/lib/format";
+
+const HERO_SLIDES = [
+  {
+    src: "/images/hero-family.jpg",
+    alt: "Smiling multi-generational Indian family enjoying time outdoors in a riverside garden",
+    eyebrow: "Life insurance literacy for Indian households",
+    headline: "Calculate your family's protection gap and understand your policy clearly.",
+    subline:
+      "Replace guesswork with transparent math, read policy terms in English, Hindi, or Gujarati, and keep family life insurance records in one private place.",
+    ctaLabel: "Start protection planner",
+    ctaHref: "/login?next=/app/planner",
+  },
+  {
+    src: "/images/hero-lifestyle.jpg",
+    alt: "Cheerful mature Indian couple relaxing beside a calm green river in soft morning light",
+    eyebrow: "Confidence across every life stage",
+    headline: "See how long your savings and cover support your home.",
+    subline:
+      "Stress-test household runway under inflation scenarios, decode policy PDFs with page references, and prepare nominee records.",
+    ctaLabel: "Try simulator preview",
+    ctaHref: "/simulator",
+  },
+];
 
 const FAQS = [
   {
@@ -60,7 +85,23 @@ const FAQS = [
 
 export default function HomePage() {
   const { t } = useLanguage();
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [openFaq, setOpenFaq] = useState<number>(0);
+
+  useEffect(() => {
+    if (paused) return;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const activeSlide = HERO_SLIDES[slideIdx] ?? HERO_SLIDES[0]!;
 
   const goalItems = [
     {
@@ -150,36 +191,50 @@ export default function HomePage() {
       <PublicHeader />
 
       <main className="flex-1">
-        {/* Clean Left-Aligned Photographic Hero with Controlled WCAG AA Dark Overlay */}
-        <section className="relative w-full h-[460px] sm:h-[500px] overflow-hidden bg-[#10243A]" aria-label="Introduction">
-          <img
-            src="/images/hero-family.jpg"
-            alt="Smiling multi-generational Indian family enjoying time outdoors in a riverside garden"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-          />
+        {/* Auto-Sliding Left-Aligned Photographic Hero Carousel with WCAG AA Overlay */}
+        <section
+          className="relative w-full h-[460px] sm:h-[520px] overflow-hidden bg-[#10243A]"
+          aria-label="Featured highlights"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          {HERO_SLIDES.map((slide, idx) => (
+            <div
+              key={slide.src}
+              className={`absolute inset-0 transition-opacity duration-700 ${
+                idx === slideIdx ? "opacity-100 z-0" : "opacity-0 z-0 pointer-events-none"
+              }`}
+              aria-hidden={idx !== slideIdx}
+            >
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
+          ))}
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 z-[1]"
             style={{
               background:
-                "linear-gradient(90deg, rgba(16,36,58,0.88) 0%, rgba(16,36,58,0.72) 50%, rgba(16,36,58,0.28) 100%)",
+                "linear-gradient(90deg, rgba(16,36,58,0.88) 0%, rgba(16,36,58,0.72) 52%, rgba(16,36,58,0.28) 100%)",
             }}
           />
 
           <div className="relative z-10 h-full container-page flex flex-col justify-center items-start text-left max-w-none">
             <div className="max-w-xl space-y-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#9FE3DA]">
-                Life insurance literacy for Indian households
+                {activeSlide.eyebrow}
               </p>
               <h1 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-white leading-[1.18]">
-                Calculate your family&apos;s protection gap and understand your policy clearly.
+                {activeSlide.headline}
               </h1>
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                Replace guesswork with transparent math, read policy terms in English, Hindi, or
-                Gujarati, and keep family life insurance records in one private place.
+                {activeSlide.subline}
               </p>
               <div className="pt-2 flex flex-wrap gap-3">
-                <Link href="/login?next=/app/planner" className="btn-accent !px-5">
-                  Start protection planner <ArrowRight className="w-4 h-4" />
+                <Link href={activeSlide.ctaHref} className="btn-accent !px-5">
+                  {activeSlide.ctaLabel} <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/simulator"
@@ -188,11 +243,45 @@ export default function HomePage() {
                   Try simulator preview
                 </Link>
               </div>
-              <p className="text-[11px] text-white/75 pt-1">
-                Independent prototype for SBI Life IdeationX 3.0. Not an official SBI Life product.
-              </p>
+              <div className="pt-2 flex items-center gap-3">
+                <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
+                  {HERO_SLIDES.map((s, idx) => (
+                    <button
+                      key={s.src}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === slideIdx}
+                      aria-label={`Show slide ${idx + 1}`}
+                      onClick={() => setSlideIdx(idx)}
+                      className={`h-2 rounded-[4px] transition-all cursor-pointer ${
+                        idx === slideIdx ? "w-7 bg-white" : "w-2 bg-white/50 hover:bg-white/80"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-[11px] text-white/75">
+                  Independent prototype for SBI Life IdeationX 3.0. Not an official SBI Life product.
+                </span>
+              </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+            className="hidden sm:inline-flex items-center justify-center absolute left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-[6px] bg-[#10243A]/55 hover:bg-[#10243A]/85 text-white border border-white/25 cursor-pointer"
+            aria-label="Previous slide"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
+            className="hidden sm:inline-flex items-center justify-center absolute right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-[6px] bg-[#10243A]/55 hover:bg-[#10243A]/85 text-white border border-white/25 cursor-pointer"
+            aria-label="Next slide"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </section>
 
         {/* Clean Non-Overlapping Life-Goals Row */}
